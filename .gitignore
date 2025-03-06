@@ -3,9 +3,6 @@
 # --------------------------------------------------------------------
 Datasets/
 COSMOS_H5_conversion/
-# Ignore large files that exceed GitHub's 100MB limit
-COSMOS_field_morphology_matching/cosmos_zphot_mag25.tbl
-COSMOS_field_morphology_matching/cosmos_phot_20060103.tbl
 
 # --------------------------------------------------------------------
 # Python-related ignores
