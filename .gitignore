@@ -3,8 +3,7 @@
 # --------------------------------------------------------------------
 Datasets/
 COSMOS_H5_conversion/
-COSMOS_field_morphology_matching/cosmos_zphot_mag25.tbl
-COSMOS_field_morphology_matching/cosmos_phot_20060103.tbl
+COSMOS_field_morphology_matching/
 
 # --------------------------------------------------------------------
 # Python-related ignores
