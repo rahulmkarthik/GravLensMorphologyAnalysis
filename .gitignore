@@ -6,6 +6,49 @@ COSMOS_H5_conversion/
 COSMOS_field_morphology_matching/
 
 # --------------------------------------------------------------------
+# Simulation Outputs and Generated Images
+# --------------------------------------------------------------------
+# Paltas simulation outputs (images, lens/model/source args)
+Paltas_Image_outputs/
+
+# Simulated lensed galaxy images
+Simulated_images/
+
+# --------------------------------------------------------------------
+# Generated Plots and Visualizations
+# --------------------------------------------------------------------
+# Generated cornerplots
+Plots/Cornerplots/
+
+# Generated morphology parameter plots
+Plots/Morph_parameter_plots/
+
+# Thesis-related generated plots
+Thesis_document/Individual plots/
+Thesis_document/Reweighted parameter plots/
+
+# --------------------------------------------------------------------
+# Large Data Files (by extension)
+# --------------------------------------------------------------------
+# NumPy arrays (simulation parameters and intermediate data)
+*.npy
+*.npz
+
+# FITS image files (if generated)
+*.fits
+
+# Pickle files (intermediate data)
+*.pkl
+*.pickle
+
+# Large catalog tables
+*.tbl
+
+# HDF5 files (if generated - but preserve source data)
+# *.h5
+# *.hdf5
+
+# --------------------------------------------------------------------
 # Python-related ignores
 # --------------------------------------------------------------------
 __pycache__/
@@ -21,10 +64,23 @@ env/
 venv/
 .venv/
 
+# Build and distribution
+build/
+dist/
+
 # --------------------------------------------------------------------
 # Jupyter Notebook checkpoints
 # --------------------------------------------------------------------
 .ipynb_checkpoints/
+
+# --------------------------------------------------------------------
+# IDE and Editor files
+# --------------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
 
 # --------------------------------------------------------------------
 # OS-specific files
