@@ -1,6 +1,6 @@
 # Where the old files went
 
-Version 0.2 replaced 24 notebooks and the first version of the package. Nothing was deleted. Old files are in
+Version 0.2 replaced 24 notebooks and the first version of the package. Only exact duplicate data files were deleted. Old files are in
 `data/legacy/` on the original PC, and the notebooks that were tracked are also in the git history before the 0.2 commit.
 `data/restructure_log.csv` lists every move.
 
