@@ -40,3 +40,21 @@ def test_m20_ranks_by_flux():
 
 def test_empty_stamp_is_nan():
     assert all(np.isnan(v) for v in morphology.measure(np.zeros((20, 20)), 5).values())
+
+
+def test_m20_ties_go_to_the_lowest_pixel_index():
+    # Every lit pixel in the aperture ties, so the 20% "brightest" are the first in raster order.
+    # Half of the stamp is dark (a triangle) so the lit region is not symmetric: first and last pixels then differ.
+    flat = np.tril(np.ones((21, 21)))
+    masked = morphology.aperture(flat, 7)
+    xc, yc = morphology.flux_center(masked)
+    y, x = np.indices(masked.shape)
+    moment = (masked * ((x - xc) ** 2 + (y - yc) ** 2)).ravel()
+    lit = np.flatnonzero(masked.ravel() > 0)
+    n = int(0.2 * masked.sum())
+
+    def m20_of(pixels):
+        return np.log10(moment[pixels].sum() / moment.sum())
+
+    assert m20_of(lit[:n]) != pytest.approx(m20_of(lit[-n:]))  # the test can tell the two rules apart
+    assert morphology.m20(flat, 7) == pytest.approx(m20_of(lit[:n]))

@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 from astropy.table import Table
 
 from gravlens_analysis import selection, weighting
@@ -43,3 +44,28 @@ def test_cap_limits_weights():
     free = weighting.compute_weights(sample, parent, (0, 1), cap_percentile=None)
     capped = weighting.compute_weights(sample, parent, (0, 1), cap_percentile=95)
     assert np.ptp(capped[capped > 0]) < np.ptp(free[free > 0])
+
+
+def test_percentile_neighbours_break_ties_by_ident():
+    # 50 galaxies tied at 1.0 fill the quantile position; IDENT is unrelated to row order.
+    values = np.where(np.arange(100) < 50, 1.0, 2.0)
+    ident = np.random.default_rng(1).permutation(1000)[:100]
+    picked = selection.percentile_neighbours(values, ident, 0.25)  # sorted positions 24, 25, 26
+    tied = np.flatnonzero(values == 1.0)
+    assert picked.tolist() == tied[np.argsort(ident[tied])][24:27].tolist()
+    # The same galaxies come back however the rows are ordered.
+    shuffle = np.random.default_rng(2).permutation(100)
+    again = selection.percentile_neighbours(values[shuffle], ident[shuffle], 0.25)
+    assert ident[shuffle][again].tolist() == ident[picked].tolist()
+
+
+def test_percentile_neighbours_rejects_inputs_that_would_break_the_contract():
+    ident = np.arange(20)
+    for values, q in [(np.arange(20.0), 0.0), (np.arange(20.0), 1.0), (np.arange(20.0), 0.95),
+                      (np.r_[np.arange(19.0), np.nan], 0.5), (np.ma.masked_values(np.arange(20.0), 3.0), 0.5)]:
+        with pytest.raises(ValueError):
+            selection.percentile_neighbours(values, ident, q)
+    for bad_ident, q in [(np.zeros(20), 0.5), (np.ma.masked_values(np.arange(20), 3), 0.5), (ident, np.inf)]:
+        with pytest.raises(ValueError):
+            selection.percentile_neighbours(np.arange(20.0), bad_ident, q)
+    assert selection.percentile_neighbours(np.arange(20.0), ident, 0.5).tolist() == [9, 10, 11]

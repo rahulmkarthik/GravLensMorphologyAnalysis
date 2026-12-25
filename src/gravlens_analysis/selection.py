@@ -46,3 +46,30 @@ def split_catalog(catalog, cuts=None):
     excluded = validation | np.isin(row, load_index_list("bad"))
     training = quality_mask(catalog, **(cuts or TRAINING_CUTS)) & ~excluded
     return catalog[training], catalog[validation]
+
+
+def percentile_neighbours(values, ident, quantile):
+    """Indices of the three galaxies around a quantile of ``values``, the same on every platform.
+
+    Many galaxies can share a value, so ``np.argsort`` alone picks different
+    ones on different platforms. Ties are broken by ``ident``, which must be
+    unique, so the result depends only on the data. Raises ``ValueError`` if the
+    quantile leaves fewer than three galaxies, or if ``values`` has masked or
+    non-finite entries, rather than returning a shorter selection.
+    """
+    if np.ma.is_masked(values) or not np.all(np.isfinite(np.ma.getdata(values))):
+        raise ValueError("values must be finite and unmasked")
+    if np.ma.is_masked(ident):
+        raise ValueError("ident must be unmasked")
+    if not np.isfinite(quantile):
+        raise ValueError("quantile must be finite")
+    values, ident = np.asarray(values), np.asarray(ident)
+    if values.ndim != 1 or values.shape != ident.shape:
+        raise ValueError("values and ident must be 1-D and the same length")
+    if len(np.unique(ident)) != len(ident):
+        raise ValueError("ident must be unique")
+    middle = int(quantile * len(values))
+    if not 1 <= middle <= len(values) - 2:
+        raise ValueError(f"quantile {quantile} leaves fewer than three galaxies in {len(values)}")
+    order = np.lexsort((ident, values))
+    return order[middle - 1:middle + 2]

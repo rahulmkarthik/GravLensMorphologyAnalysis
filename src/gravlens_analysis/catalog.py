@@ -136,5 +136,5 @@ def iter_stamps(catalog, folder=None, use_cache=True):
     for name in np.unique(names):
         rows = np.flatnonzero(names == name)
         with fits.open(paths.require(folder / name), memmap=False) as hdus:
-            for k in rows[np.argsort(hdu[rows])]:
+            for k in rows[np.argsort(hdu[rows], kind="stable")]:
                 yield int(k), np.array(hdus[hdu[k]].data, dtype=np.float32)
