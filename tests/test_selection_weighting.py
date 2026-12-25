@@ -65,6 +65,7 @@ def test_percentile_neighbours_rejects_inputs_that_would_break_the_contract():
                       (np.r_[np.arange(19.0), np.nan], 0.5), (np.ma.masked_values(np.arange(20.0), 3.0), 0.5)]:
         with pytest.raises(ValueError):
             selection.percentile_neighbours(values, ident, q)
-    with pytest.raises(ValueError):
-        selection.percentile_neighbours(np.arange(20.0), np.zeros(20), 0.5)
+    for bad_ident, q in [(np.zeros(20), 0.5), (np.ma.masked_values(np.arange(20), 3), 0.5), (ident, np.inf)]:
+        with pytest.raises(ValueError):
+            selection.percentile_neighbours(np.arange(20.0), bad_ident, q)
     assert selection.percentile_neighbours(np.arange(20.0), ident, 0.5).tolist() == [9, 10, 11]

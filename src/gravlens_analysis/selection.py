@@ -59,6 +59,10 @@ def percentile_neighbours(values, ident, quantile):
     """
     if np.ma.is_masked(values) or not np.all(np.isfinite(np.ma.getdata(values))):
         raise ValueError("values must be finite and unmasked")
+    if np.ma.is_masked(ident):
+        raise ValueError("ident must be unmasked")
+    if not np.isfinite(quantile):
+        raise ValueError("quantile must be finite")
     values, ident = np.asarray(values), np.asarray(ident)
     if values.ndim != 1 or values.shape != ident.shape:
         raise ValueError("values and ident must be 1-D and the same length")

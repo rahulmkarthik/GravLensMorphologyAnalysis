@@ -43,7 +43,8 @@ def test_iter_stamps_yields_by_hdu_with_ties_in_catalog_order(tmp_path):
 
     hdus = fits.HDUList([fits.PrimaryHDU()] + [fits.ImageHDU(np.full((2, 2), float(i))) for i in range(1, 4)])
     hdus.writeto(tmp_path / "stamps.fits")
-    cat = Table({"ROW": [0, 1, 2], "GAL_FILENAME": ["stamps.fits"] * 3, "GAL_HDU": [3, 1, 3]})
+    # 60 rows: numpy sorts very short arrays with a stable insertion sort, which would hide a regression.
+    cat = Table({"ROW": np.arange(60), "GAL_FILENAME": ["stamps.fits"] * 60, "GAL_HDU": [3, 1, 3] * 20})
     out = list(catalog.iter_stamps(cat, folder=tmp_path, use_cache=False))
-    assert [k for k, _ in out] == [1, 0, 2]  # HDU order; the tied HDU 3 keeps catalog order
-    assert [img[0, 0] for _, img in out] == [1.0, 3.0, 3.0]
+    assert [k for k, _ in out] == list(range(1, 60, 3)) + [k for k in range(60) if k % 3 != 1]
+    assert [img[0, 0] for _, img in out] == [1.0] * 20 + [3.0] * 40
