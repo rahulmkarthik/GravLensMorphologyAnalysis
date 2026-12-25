@@ -74,6 +74,9 @@ def read_catalog_from_hdf5(hdf5_file, key='catalog'):
         logger.error(f"Error reading catalog from {hdf5_file}: {e}")
         raise
 
+# Alias for backward compatibility
+load_from_hdf5 = read_catalog_from_hdf5
+
 
 def write_catalog_to_hdf5(catalog, hdf5_file, key='catalog', mode='w'):
     """
@@ -246,3 +249,6 @@ def create_combined_hdf5(
             )
     
     logger.info(f"Created combined HDF5 file: {output_file}")
+
+# Alias for backward compatibility
+convert_to_hdf5 = create_combined_hdf5

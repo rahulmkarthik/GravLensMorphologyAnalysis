@@ -291,3 +291,43 @@ def apply_quality_cuts(
         return catalog[mask].copy()
     else:
         return catalog[mask]
+
+# Alias for backward compatibility and notebook usage
+quality_cuts = apply_quality_cuts
+
+
+def split_train_val(
+    catalog,
+    val_fraction=0.2,
+    random_state=None
+):
+    """
+    Split catalog into training and validation sets.
+    
+    Parameters
+    ----------
+    catalog : pd.DataFrame or Table
+        Input catalog
+    val_fraction : float, default=0.2
+        Fraction of data to use for validation
+    random_state : int, optional
+        Random seed
+        
+    Returns
+    -------
+    tuple
+        (train_catalog, val_catalog)
+    """
+    n_total = len(catalog)
+    n_val = int(n_total * val_fraction)
+    
+    rng = np.random.RandomState(random_state)
+    indices = rng.permutation(n_total)
+    
+    val_indices = indices[:n_val]
+    train_indices = indices[n_val:]
+    
+    if isinstance(catalog, pd.DataFrame):
+        return catalog.iloc[train_indices].copy(), catalog.iloc[val_indices].copy()
+    else:
+        return catalog[train_indices], catalog[val_indices]
