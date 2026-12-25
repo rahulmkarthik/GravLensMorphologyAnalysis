@@ -1,6 +1,7 @@
 # Notes for coding agents
 
-Read `README.md` for the purpose and `docs/known_issues.md` before touching the science.
+Read `README.md` for the purpose and `docs/known_issues.md` before touching the science. `docs/roadmap.md` lists the work to do, in order;
+`docs/thesis.md` says which thesis claims hold. Do not present anything as a dark-matter inference result: there are none yet.
 
 - Setup: `pip install -e ".[notebooks,dev]"`. Checks: `pytest` and `ruff check src tests`.
 - Data is not in git and may be absent on this machine. Data tests skip themselves; a skipped test is not a passing one.

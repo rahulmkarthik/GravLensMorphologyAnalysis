@@ -8,6 +8,10 @@ morphology catalog, selects a training sample, and computes weights that bring e
 distribution of the parent population. The result is an HDF5 file of images, redshifts, morphologies and weights,
 ready for training lens-modelling networks.
 
+It began as the Master's thesis *Source Morphology in Gravitational Lensing and its Impact on Dark Matter Inference*
+(Stony Brook University, 2025, supervised by Dr. Simon Birrer). [docs/thesis.md](docs/thesis.md) explains the motivation, which
+thesis results have been re-checked, and what is still open.
+
 ![Parameter distributions before and after reweighting](figures/training_distributions.png)
 
 *Grey: all 55,360 matched galaxies. Blue: the 2,140 selected for training. Orange: the same 2,140 after weighting.*
@@ -53,6 +57,17 @@ multiply them.
 | [04_morphology_from_stamps](notebooks/04_morphology_from_stamps.ipynb) | Do our own measurements agree with the published ones? |
 | [05_lensing_sersic_vs_real](notebooks/05_lensing_sersic_vs_real.ipynb) | What does a smooth Sérsic source miss once lensed? |
 
+## What the parameters look like
+
+![Galaxies at the 5th and 95th percentile of each morphology parameter](figures/morphology_archetypes.png)
+
+*One parameter per row: Gini, M20, concentration, axial ratio. Left three columns: near the 5th percentile. Right three: near the 95th.*
+
+## Status and next steps
+
+The catalog, selection and weights are complete and tested. Whether they improve dark-matter inference has **not** been shown yet;
+[docs/roadmap.md](docs/roadmap.md) sets out the experiment that would test it.
+
 ## Layout
 
 ```
@@ -60,7 +75,7 @@ src/gravlens_analysis/   the package; its __init__ lists the modules in pipeline
 notebooks/               five notebooks that plot and explain, with no pipeline logic
 tests/                   unit tests, plus checks on the real data when present
 figures/                 figures written by the notebooks
-docs/                    data guide, known issues, map from the old repository
+docs/                    thesis context, roadmap, data guide, known issues, map from the old repository
 data/                    not in git
 ```
 
@@ -71,4 +86,4 @@ errors that affect results, including training images paired with the wrong labe
 
 Galaxy images: the COSMOS F814W < 23.5 sample distributed for GalSim. Morphology: Cassata et al. (2007). Photometry: COSMOS2020,
 Weaver et al. (2022). Selection cuts and galaxy exclusion lists:
-[paltas](https://github.com/swagnercarena/paltas), Wagner-Carena et al. (2022), MIT licence.
+[paltas](https://github.com/swagnercarena/paltas), Wagner-Carena et al. (2023), MIT licence.

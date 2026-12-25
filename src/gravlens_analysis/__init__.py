@@ -9,6 +9,7 @@ Modules, in pipeline order:
 ``weighting``     per-parameter weights that undo the selection bias
 ``training_set``  aligned HDF5 training files (images + labels + weights)
 ``morphology``    C, Gini, M20, asymmetry and clumpiness measured from stamps
+``matching``      pair simulated galaxies with real ones by luminosity and size
 ``plotting``      figures shared by the notebooks
 ``pipeline``      command line entry point (``gravlens --help``)
 """

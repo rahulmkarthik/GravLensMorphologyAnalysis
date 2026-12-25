@@ -10,6 +10,7 @@ These affect anything made before version 0.2, including the files in `data/lega
 | **Wrong validation set.** The paltas list holds row numbers but was matched against `IDENT` | Every old validation file | 24 arbitrary galaxies instead of the intended 98. The training set was not affected |
 | **M20 measured incorrectly.** Pixels were ranked by second moment instead of flux, and the saved run also used the total flux as the radius | `m20` in `Updated_catalog_with_morph_params.pkl`. The published `M20` column is fine | Correlation with Cassata was -0.28; it is now +0.95 |
 | **Absolute magnitudes too faint.** They used the angular-diameter distance instead of the luminosity distance | `MAGabs` in every old catalog, and the slsim matching code below | 10 log10(1+z) mag: 1.8 at z = 0.5, 3.0 at z = 1. Does not affect weights |
+| **Simulated and real galaxies mismatched.** Each catalog was scaled by its own range before finding the nearest match | Real against Sérsic comparisons made with the slsim fork | In a mock test, typically 3 mag and a factor of about 6 in size |
 | **Wrong photometric zero points** for Farmer with EAZY and Classic with LePhare | Old `Morphology_and_Redshifts_manipulation` notebooks | Up to 0.19 mag (CFHT u) |
 
 The intermediate files `source_morphology_down_selected_catalog*.h5` have correctly paired images, checked on a sample of rows.
@@ -32,5 +33,5 @@ These are scientific choices, left as they were:
 
 An earlier study matched real COSMOS galaxies to SkyPy simulations and lensed both for LSST. It depends on the branch
 `interpolated_source` of the fork `slsim-COSMOS-source-class` (`slsim/Util/real_to_sim_matching.py`) and is not part of this repository.
-Before reviving it, fix two things there: `MAGabs` uses the angular-diameter distance, and `source_exclusion_list` is compared with
-`IDENT` although it holds row numbers. The old notebooks are in `data/legacy/notebooks/`.
+Do not revive its matching code; use `matching.py` here instead. The fork also computes `MAGabs` from the angular-diameter distance and compares
+`source_exclusion_list` with `IDENT` although it holds row numbers. The old notebooks are in `data/legacy/notebooks/`.

@@ -4,7 +4,7 @@ from importlib.resources import files
 
 import numpy as np
 
-#: Cuts used by paltas (Wagner-Carena et al. 2022) for COSMOS lensing sources.
+#: Cuts used by paltas (Wagner-Carena et al. 2023) for COSMOS lensing sources.
 TRAINING_CUTS = {
     "faintest_mag": 20.0,       # F814W mag_auto, strictly brighter
     "min_size_pixels": 50,      # smaller side of the stamp
