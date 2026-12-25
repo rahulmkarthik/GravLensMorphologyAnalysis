@@ -36,3 +36,14 @@ def test_absolute_magnitude_uses_luminosity_distance():
     z = 0.8
     d_l = Planck13.luminosity_distance(z).to_value(u.pc)
     assert catalog.absolute_magnitude(20.0, z) == pytest.approx(20 - 5 * np.log10(d_l / 10))
+
+
+def test_iter_stamps_yields_by_hdu_with_ties_in_catalog_order(tmp_path):
+    from astropy.io import fits
+
+    hdus = fits.HDUList([fits.PrimaryHDU()] + [fits.ImageHDU(np.full((2, 2), float(i))) for i in range(1, 4)])
+    hdus.writeto(tmp_path / "stamps.fits")
+    cat = Table({"ROW": [0, 1, 2], "GAL_FILENAME": ["stamps.fits"] * 3, "GAL_HDU": [3, 1, 3]})
+    out = list(catalog.iter_stamps(cat, folder=tmp_path, use_cache=False))
+    assert [k for k, _ in out] == [1, 0, 2]  # HDU order; the tied HDU 3 keeps catalog order
+    assert [img[0, 0] for _, img in out] == [1.0, 3.0, 3.0]

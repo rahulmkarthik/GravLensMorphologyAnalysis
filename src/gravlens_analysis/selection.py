@@ -52,9 +52,20 @@ def percentile_neighbours(values, ident, quantile):
     """Indices of the three galaxies around a quantile of ``values``, the same on every platform.
 
     Many galaxies can share a value, so ``np.argsort`` alone picks different
-    ones on different platforms. Ties are broken by ``ident`` (which must be
-    unique), so the result depends only on the data.
+    ones on different platforms. Ties are broken by ``ident``, which must be
+    unique, so the result depends only on the data. Raises ``ValueError`` if the
+    quantile leaves fewer than three galaxies, or if ``values`` has masked or
+    non-finite entries, rather than returning a shorter selection.
     """
-    order = np.lexsort((np.asarray(ident), np.asarray(values)))
-    middle = int(quantile * len(order))
+    if np.ma.is_masked(values) or not np.all(np.isfinite(np.ma.getdata(values))):
+        raise ValueError("values must be finite and unmasked")
+    values, ident = np.asarray(values), np.asarray(ident)
+    if values.ndim != 1 or values.shape != ident.shape:
+        raise ValueError("values and ident must be 1-D and the same length")
+    if len(np.unique(ident)) != len(ident):
+        raise ValueError("ident must be unique")
+    middle = int(quantile * len(values))
+    if not 1 <= middle <= len(values) - 2:
+        raise ValueError(f"quantile {quantile} leaves fewer than three galaxies in {len(values)}")
+    order = np.lexsort((ident, values))
     return order[middle - 1:middle + 2]

@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 from astropy.table import Table
 
 from gravlens_analysis import selection, weighting
@@ -56,3 +57,14 @@ def test_percentile_neighbours_break_ties_by_ident():
     shuffle = np.random.default_rng(2).permutation(100)
     again = selection.percentile_neighbours(values[shuffle], ident[shuffle], 0.25)
     assert ident[shuffle][again].tolist() == ident[picked].tolist()
+
+
+def test_percentile_neighbours_rejects_inputs_that_would_break_the_contract():
+    ident = np.arange(20)
+    for values, q in [(np.arange(20.0), 0.0), (np.arange(20.0), 1.0), (np.arange(20.0), 0.95),
+                      (np.r_[np.arange(19.0), np.nan], 0.5), (np.ma.masked_values(np.arange(20.0), 3.0), 0.5)]:
+        with pytest.raises(ValueError):
+            selection.percentile_neighbours(values, ident, q)
+    with pytest.raises(ValueError):
+        selection.percentile_neighbours(np.arange(20.0), np.zeros(20), 0.5)
+    assert selection.percentile_neighbours(np.arange(20.0), ident, 0.5).tolist() == [9, 10, 11]
