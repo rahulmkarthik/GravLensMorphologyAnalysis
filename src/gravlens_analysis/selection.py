@@ -1,0 +1,48 @@
+"""Quality cuts and the training/validation split."""
+
+from importlib.resources import files
+
+import numpy as np
+
+#: Cuts used by paltas (Wagner-Carena et al. 2022) for COSMOS lensing sources.
+TRAINING_CUTS = {
+    "faintest_mag": 20.0,       # F814W mag_auto, strictly brighter
+    "min_size_pixels": 50,      # smaller side of the stamp
+    "max_z": 1.0,               # photometric redshift, strictly below
+    "min_flux_radius": 10.0,    # pixels, strictly larger
+}
+
+
+def load_index_list(name):
+    """Load ``"bad"`` or ``"val"`` galaxies from the lists shipped with paltas.
+
+    The numbers are **row indices** into ``real_galaxy_catalog_23.5.fits``
+    (column ``ROW`` here), not ``IDENT`` values.
+    """
+    # val_galaxies.csv has a leading counter column; the index is the last one.
+    text = files(__package__).joinpath("resources", f"{name}_galaxies.csv").read_text("utf-8-sig")
+    return np.array([line.split(",")[-1] for line in text.split()], dtype=int)
+
+
+def quality_mask(catalog, faintest_mag, min_size_pixels, max_z, min_flux_radius):
+    """Boolean mask equivalent to paltas ``COSMOSCatalog._passes_cuts``."""
+    size = np.minimum(catalog["size_x"], catalog["size_y"])
+    return np.asarray(
+        (catalog["mag_auto"] < faintest_mag)
+        & (size >= min_size_pixels)
+        & (catalog["photoz"] < max_z)
+        & (catalog["flux_radius"] > min_flux_radius)
+    )
+
+
+def split_catalog(catalog, cuts=None):
+    """Return disjoint ``(training, validation)`` tables.
+
+    Training galaxies pass ``cuts`` and are on neither paltas list. Validation
+    galaxies are those on the ``val`` list, all of which pass the default cuts.
+    """
+    row = np.asarray(catalog["ROW"])
+    validation = np.isin(row, load_index_list("val"))
+    excluded = validation | np.isin(row, load_index_list("bad"))
+    training = quality_mask(catalog, **(cuts or TRAINING_CUTS)) & ~excluded
+    return catalog[training], catalog[validation]

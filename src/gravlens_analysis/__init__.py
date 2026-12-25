@@ -1,27 +1,16 @@
+"""Morphology-weighted COSMOS galaxy samples for strong-lensing simulations.
+
+Modules, in pipeline order:
+
+``paths``         where data lives (override with the ``GRAVLENS_DATA`` variable)
+``cosmos2020``    COSMOS2020 photometry: flags, extinction and zero-point corrections
+``catalog``       COSMOS F814W<23.5 stamps x Cassata morphology, physical quantities
+``selection``     quality cuts and the training/validation split
+``weighting``     per-parameter weights that undo the selection bias
+``training_set``  aligned HDF5 training files (images + labels + weights)
+``morphology``    C, Gini, M20, asymmetry and clumpiness measured from stamps
+``plotting``      figures shared by the notebooks
+``pipeline``      command line entry point (``gravlens --help``)
 """
-GravLens Analysis Package
 
-A modular Python package for gravitational lensing morphology analysis in the COSMOS field.
-Provides utilities for catalog preprocessing, morphology calculations, redshift matching,
-and training sample generation.
-
-Author: Rahul M Karthik
-"""
-
-__version__ = "0.1.0"
-__author__ = "Rahul M Karthik"
-
-# Import key modules for easy access
-from . import catalog
-from . import morphology
-from . import redshift
-from . import preprocessing
-from . import visualization
-
-__all__ = [
-    "catalog",
-    "morphology",
-    "redshift",
-    "preprocessing",
-    "visualization",
-]
+__version__ = "0.2.0"

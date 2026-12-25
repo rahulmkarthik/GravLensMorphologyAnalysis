@@ -1,96 +1,32 @@
-# --------------------------------------------------------------------
-# Ignore the Datasets and COSMOS_H5_conversion folders
-# --------------------------------------------------------------------
-Datasets/
-COSMOS_H5_conversion/
-COSMOS_field_morphology_matching/
+# Data lives outside git; see docs/data.md
+/data/*
+!/data/README.md
+# Not yet moved into data/simulations (see docs/data.md)
+/Paltas_Image_outputs/
 
-# --------------------------------------------------------------------
-# Simulation Outputs and Generated Images
-# --------------------------------------------------------------------
-# Paltas simulation outputs (images, lens/model/source args)
-Paltas_Image_outputs/
-
-# Simulated lensed galaxy images
-Simulated_images/
-
-# --------------------------------------------------------------------
-# Generated Plots and Visualizations
-# --------------------------------------------------------------------
-# Generated cornerplots
-Plots/Cornerplots/
-
-# Generated morphology parameter plots
-Plots/Morph_parameter_plots/
-
-# Thesis-related generated plots
-Thesis_document/Individual plots/
-Thesis_document/Reweighted parameter plots/
-
-# --------------------------------------------------------------------
-# Large Data Files (by extension)
-# --------------------------------------------------------------------
-# NumPy arrays (simulation parameters and intermediate data)
-*.npy
-*.npz
-
-# FITS image files (if generated)
-*.fits
-
-# Pickle files (intermediate data)
-*.pkl
-*.pickle
-
-# Large catalog tables
-*.tbl
-
-# HDF5 files (if generated - but preserve source data)
-# *.h5
-# *.hdf5
-
-# --------------------------------------------------------------------
-# Python-related ignores
-# --------------------------------------------------------------------
+# Python
 __pycache__/
 *.py[cod]
-*.pyo
-*.pyd
-*.egg
 *.egg-info/
-*.dist-info/
-
-# Ignore virtual environments
-env/
-venv/
-.venv/
-
-# Build and distribution
 build/
 dist/
-
-# --------------------------------------------------------------------
-# Jupyter Notebook checkpoints
-# --------------------------------------------------------------------
+venv/
+.venv/
+.pytest_cache/
+.ruff_cache/
 .ipynb_checkpoints/
 
-# --------------------------------------------------------------------
-# IDE and Editor files
-# --------------------------------------------------------------------
+# Never commit bulk data, wherever it ends up
+*.fits
+*.h5
+*.hdf5
+*.npy
+*.npz
+*.pkl
+*.tbl
+
+# Editors and OS
 .vscode/
 .idea/
-*.swp
-*.swo
-*~
-
-# --------------------------------------------------------------------
-# OS-specific files
-# --------------------------------------------------------------------
 .DS_Store
 Thumbs.db
-
-# --------------------------------------------------------------------
-# Logs and other ephemeral files
-# --------------------------------------------------------------------
-*.log
-*.tmp
-*.out
