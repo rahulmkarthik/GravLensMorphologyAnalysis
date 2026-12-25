@@ -39,3 +39,4 @@ markers = ["data: needs the real data files (skipped when absent)"]
 
 [tool.ruff]
 line-length = 110
+extend-exclude = ["notebooks"]  # lint scope is src and tests; see CLAUDE.md
