@@ -1,5 +1,7 @@
 # Notes for coding agents
 
+@HANDOFF.md (temporary: read it first)
+
 Read `README.md` for the purpose and `docs/known_issues.md` before touching the science. `docs/roadmap.md` lists the work to do, in order;
 `docs/thesis.md` says which thesis claims hold; the originals in `docs/thesis/` predate the fixes, so never quote results from them. Do not present anything as a dark-matter inference result: there are none yet.
 
