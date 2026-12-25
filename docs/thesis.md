@@ -4,6 +4,16 @@ This repository holds the data work behind the Master's thesis *Source Morpholog
 Impact on Dark Matter Inference* (Rahul Karthik, PHY595, Stony Brook University, 2025, supervised by
 Dr. Simon Birrer).
 
+| Document | What it is |
+|---|---|
+| [thesis.pdf](thesis/thesis.pdf) | The thesis, 30 pages, May 2025 |
+| [defense_slides.pptx](thesis/defense_slides.pptx) | Defense slides |
+| [defense_script.docx](thesis/defense_script.docx), [defense_talking_points.docx](thesis/defense_talking_points.docx) | Speaking notes; drafts with placeholders |
+
+These are unedited and predate the fixes in version 0.2. Where they disagree with this page or
+[known_issues.md](known_issues.md), trust the latter. Do not quote numbers from the speaking notes: several, such as a 20% bias in the
+subhalo mass function, have no supporting calculation in this repository.
+
 ## The question
 
 Strong lensing maps mass directly, including dark-matter clumps too small to host visible galaxies. Those clumps leave faint
@@ -16,12 +26,14 @@ structure in the lens. The thesis asked how to put realistic galaxies into those
 | Thesis component | In this repository | Status |
 |---|---|---|
 | Match COSMOS images to a morphology catalog | `catalog.py`, [notebook 2](../notebooks/02_morphology_catalog.ipynb) | Rebuilt and tested |
-| Select galaxies usable as lensed sources (about 2,200) | `selection.py` | Reproduced: the same 2,140 galaxies |
+| Select galaxies usable as lensed sources (2,238) | `selection.py` | Reproduced: 2,140 training + 98 validation |
 | Weight them back to the parent population | `weighting.py`, [notebook 3](../notebooks/03_training_sample.ipynb) | Reproduced |
 | Compare a real source with a Sérsic source | [Notebook 5](../notebooks/05_lensing_sersic_vs_real.ipynb) | Redone: one galaxy against its own fit |
 | Match real galaxies to simulated ones by luminosity and size | `matching.py` | Algorithm corrected and tested; **not yet rerun** on a simulated catalog |
 | Use real images in the LSST simulator slsim | Separate slsim fork | Not ported |
-| Infer the subhalo mass function | Not here | **No dark-matter inference result exists in this repository** |
+| Infer the subhalo mass function | Not here: work led by Alan Huang and Sebastian Wagner-Carena, to whom the thesis supplied the image catalog | **No dark-matter inference result exists in this repository** |
+
+Every old weighted catalog had images paired with the wrong labels, so any network trained on one needs checking.
 
 ## Thesis statements checked against the rebuilt catalog
 
@@ -31,8 +43,18 @@ structure in the lens. The thesis asked how to put realistic galaxies into those
 | Axial ratio and size are part of the same strong correlation | **Weaker.** Size correlates moderately with Gini (-0.49); axial ratio barely correlates with anything (up to 0.22) |
 | Gini and concentration fall with redshift | **Mostly selection.** Weak overall (-0.16 and -0.07), and gone at fixed apparent magnitude (-0.03 and +0.02) |
 | M20 and asymmetry rise with redshift | **Partly holds.** The trends survive at fixed magnitude (0.10 and 0.26), but image noise and bluer rest-frame light push the same way |
+| Axial ratios spread out with redshift, with more elongated galaxies (Fig. 11) | **Contradicted.** The share below 0.4 falls from 17% at z < 1 to 8% at 1 < z < 2, and also falls at fixed magnitude |
 | Galaxies get smaller with redshift | **Only in angular size, and weakly.** Physical size rises in this sample, because only large, luminous galaxies are bright enough to be seen far away |
+| Realistic sources affect subhalo detectability and mass function recovery (Sec. 1.3) | **Not shown.** Chapters 7 and 8 describe the comparison as visual only and leave the measurement to future work |
 | The selected galaxies represent the full range of morphology | **Only after weighting, and not fully.** Almost none have Gini below 0.4 |
+
+## Where the thesis text differs from the code
+
+* **Selection cuts.** Section 3.3 describes z < 2.5 and a magnitude match to SkyPy galaxies. The 2,238 galaxies actually come from the
+  paltas cuts: F814W < 20, stamps of at least 50 pixels, z < 1 and flux radius above 10 pixels.
+* **1 mag matching cut.** Section 3.2 rejects matches differing by more than 1 mag. The rebuilt catalog keeps them and records `MAG_DIFF`;
+  the cut would remove 6 of 55,360 galaxies, none of them selected.
+* **M20.** The thesis gives the correct definition, but the old code did not implement it.
 
 ## Figures not carried over
 

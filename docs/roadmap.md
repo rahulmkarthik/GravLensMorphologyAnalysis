@@ -7,6 +7,8 @@ Work in this order. Each item says when it is done. Read [thesis.md](thesis.md) 
 - [ ] Run `pytest` with `data/processed` and `data/interim` in place. *Done when nothing is skipped, or the skips are understood.*
 - [ ] Add a GitHub Actions workflow running `pytest` and `ruff` on macOS and Linux. *Done when it passes on `main`.*
 - [ ] Choose a licence and add the file. This is the author's decision.
+- [ ] Clean up `docs/thesis/`: check personal details and third-party figures in the slides, and placeholders in the speaking notes.
+  Deleting a file does not remove it from git history. *Done when the author has decided what stays.*
 
 ## 2. Finish what the thesis started
 
