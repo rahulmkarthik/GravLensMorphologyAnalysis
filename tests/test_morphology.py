@@ -40,3 +40,15 @@ def test_m20_ranks_by_flux():
 
 def test_empty_stamp_is_nan():
     assert all(np.isnan(v) for v in morphology.measure(np.zeros((20, 20)), 5).values())
+
+
+def test_m20_ties_go_to_the_lowest_pixel_index():
+    # Every pixel in the aperture ties, so the 20% "brightest" are the first ones in raster order.
+    flat = np.ones((21, 21))
+    masked = morphology.aperture(flat, 7)
+    xc, yc = morphology.flux_center(masked)
+    y, x = np.indices(masked.shape)
+    moment = (masked * ((x - xc) ** 2 + (y - yc) ** 2)).ravel()
+    inside = np.flatnonzero(masked.ravel() > 0)
+    first = inside[: int(0.2 * masked.sum())]
+    assert morphology.m20(flat, 7) == pytest.approx(np.log10(moment[first].sum() / moment.sum()))

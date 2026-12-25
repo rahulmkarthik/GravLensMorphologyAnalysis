@@ -46,3 +46,15 @@ def split_catalog(catalog, cuts=None):
     excluded = validation | np.isin(row, load_index_list("bad"))
     training = quality_mask(catalog, **(cuts or TRAINING_CUTS)) & ~excluded
     return catalog[training], catalog[validation]
+
+
+def percentile_neighbours(values, ident, quantile):
+    """Indices of the three galaxies around a quantile of ``values``, the same on every platform.
+
+    Many galaxies can share a value, so ``np.argsort`` alone picks different
+    ones on different platforms. Ties are broken by ``ident`` (which must be
+    unique), so the result depends only on the data.
+    """
+    order = np.lexsort((np.asarray(ident), np.asarray(values)))
+    middle = int(quantile * len(order))
+    return order[middle - 1:middle + 2]

@@ -66,7 +66,7 @@ def m20(image, r_petro):
     y, x = np.indices(masked.shape)
     moment = (masked * ((x - xc) ** 2 + (y - yc) ** 2)).ravel()
     flux = masked.ravel()
-    order = np.argsort(flux)[::-1]
+    order = np.argsort(-flux, kind="stable")  # ties go to the lower pixel index
     brightest = order[np.cumsum(flux[order]) <= 0.2 * total]
     ratio = moment[brightest].sum() / moment.sum()
     return np.log10(ratio) if ratio > 0 else np.nan
