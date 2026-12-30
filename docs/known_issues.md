@@ -22,7 +22,7 @@ rounding, apart from a few galaxies on histogram bin edges.
 
 | Change | Default now | Old behaviour, still available | Effect |
 |---|---|---|---|
-| **Asymmetry weights** covered only 0 to 0.1 | Range -0.02 to 1.0; files in `data/processed_asym_extended/` | `weighting.RANGES_V02`, `gravlens training --asymmetry-range v0.2`, files in `data/processed/` | Zero weight 40.6% → 0%; effective N 953 → 907; reweighted mean asymmetry 0.061 → 0.170 (parent 0.191) |
+| **Asymmetry weights** covered only 0 to 0.1 | Range -0.02 to 1.0; files in `data/processed_asym_extended/` | `weighting.RANGES_V02`, `gravlens training --asymmetry-range v0.2`, files in `data/processed/` | Zero weight 40.6% → 0%; effective N 953 → 907; reweighted mean asymmetry 0.061 → 0.170 (parent 0.191). Still 100 bins, so each is ten times wider; with the old bin width the mean is 0.132 (notebook 3) |
 | **Matching without K-correction** (observed F814W `MAGabs`) | Rest-frame Bessell B `MB_rest` ([matching.md](matching.md)) | `match_catalogs(..., magnitude="MAGabs")` | Matched 50% → 63%; training galaxies used 52% → 78% |
 
 ## Open questions

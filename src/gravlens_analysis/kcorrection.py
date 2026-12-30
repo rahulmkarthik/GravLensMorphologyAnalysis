@@ -37,6 +37,9 @@ FIT_BANDS = {
     "UVISTA_Ks": "vista-ks",
 }
 
+#: Observed band whose model flux, with kcorrect's K-correction, gives the rest-frame magnitude.
+MAPPED_BAND = "hsc2017-i"
+
 #: Added in quadrature to every flux error, as a fraction of the flux (0.05 mag): covers zero points and the
 #: templates' limited flexibility, as is usual for template fits.
 ERROR_FLOOR = 0.05
@@ -101,8 +104,11 @@ class RestFrameFitter:
         register_kcorrect_responses([REST_BAND])
         self.cosmology = cosmology
         self.z_max = z_max
+        # The K-correction is taken from a red band where every template has flux; with u* a model with no
+        # ultraviolet flux returned -9999 and silently fell back.
+        mapped = MAPPED_BAND if MAPPED_BAND in self.bands else self.bands[len(self.bands) // 2]
         self.kc = kcorrect.kcorrect.Kcorrect(responses=self.bands, responses_out=[REST_BAND],
-                                             responses_map=[self.bands[0]], redshift_range=[0.0, z_max],
+                                             responses_map=[mapped], redshift_range=[0.0, z_max],
                                              nredshift=int(z_max * 1000), cosmo=cosmology)
 
     def coefficients(self, flux, error, z, error_floor=ERROR_FLOOR):

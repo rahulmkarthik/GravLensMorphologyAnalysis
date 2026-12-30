@@ -77,7 +77,9 @@ Binning in magnitude matters: a redshift-only calibration was 0.4 mag off for th
 | Fallback, cross-validated on fitted galaxies | parent: median -0.003, NMAD 0.16 mag; training-like: median +0.02, NMAD 0.26, 95% within 0.59 mag |
 | Photometric redshift, shifted by 0.01 (1 + z) | median -0.13, NMAD 0.03 mag on the training galaxies |
 
-The fallback scatter is larger than the 0.2 mag matching tolerance, so the matches of fallback galaxies are less
+The fallback's bias is measured only on fitted galaxies; the galaxies that actually use it (no Farmer photometry) cannot
+be checked directly, though they resemble the fitted ones in magnitude, redshift and size. The fallback scatter is
+larger than the 0.2 mag matching tolerance, so the matches of fallback galaxies are less
 certain than those of fitted ones. The tolerance was not changed.
 
 The filter curves not in speclite (HST ACS/WFC F814W, VISTA YJHKs) are SVO Filter Profile Service curves in

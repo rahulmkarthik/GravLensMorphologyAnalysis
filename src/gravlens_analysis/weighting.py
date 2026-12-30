@@ -5,7 +5,8 @@ import numpy as np
 #: Asymmetry range up to version 0.2. It gives 41% of the training sample zero weight (asymmetry above 0.1).
 ASYMMETRY_RANGE_V02 = (0.0, 0.1)
 #: Default asymmetry range: every finite Cassata asymmetry in the parent catalog (-0.014 to 0.963) lies inside,
-#: so no training galaxy gets zero asymmetry weight for falling outside the histogram.
+#: so no training galaxy gets zero asymmetry weight for falling outside the histogram. With the default 100 bins each
+#: asymmetry bin is about ten times wider than before; notebook 3 shows how the weights depend on that.
 ASYMMETRY_RANGE = (-0.02, 1.0)
 
 
