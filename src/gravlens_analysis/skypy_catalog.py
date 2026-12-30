@@ -68,7 +68,7 @@ def add_matching_columns(table, cosmology=Planck13):
     z = as_float(table["z"])
     z[~(z > 0)] = np.nan  # z <= 0 has no distance modulus; NaN never matches
     size = table["angular_size"]
-    if size.unit is None:
+    if getattr(size, "unit", None) is None:
         raise ValueError("angular_size needs a unit")
     arcsec = as_float(size) * u.Unit(size.unit).to(u.arcsec)  # as_float first: Quantity() drops masks
     table["MAGabs"] = absolute_magnitude(as_float(table["mag_F814W"]), z, cosmology)
@@ -104,6 +104,8 @@ def simulate_galaxies(sky_area, z_max=5.0, cosmology=Planck13, seed=0, config=No
     from slsim.Pipelines.skypy_pipeline import SkyPyPipeline
     from slsim.Util.data_path import data_path
 
+    if not (0 < z_max and np.isclose(round(z_max, 2), z_max)):
+        raise ValueError("z_max must be positive and a multiple of 0.01 (slsim's redshift step)")
     load_f814w()
     config = config or data_path("SkyPy", "lsst-like_triple_SF.yml")
     with open(config, encoding="utf-8") as file:

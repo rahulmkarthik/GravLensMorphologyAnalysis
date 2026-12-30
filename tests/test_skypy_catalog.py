@@ -78,6 +78,17 @@ def test_matching_columns_reject_masked_and_zero_redshift():
     unitless["angular_size"] = [0.5, 0.5]
     with pytest.raises(ValueError):
         add_matching_columns(unitless)
+    plain = {"z": np.array([0.5]), "mag_F814W": np.array([20.0]), "angular_size": np.array([0.5])}
+    with pytest.raises(ValueError):
+        add_matching_columns(plain)
+
+
+@pytest.mark.parametrize("z_max", [1.234, 0.0, -1.0])
+def test_simulate_galaxies_rejects_z_max_off_grid(z_max):
+    from gravlens_analysis.skypy_catalog import simulate_galaxies
+
+    with pytest.raises(ValueError):
+        simulate_galaxies(0.0005 * u.deg**2, z_max=z_max)
 
 
 def test_galaxy_seen_both_ways_matches_itself():
