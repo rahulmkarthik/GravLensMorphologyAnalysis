@@ -67,6 +67,17 @@ def test_matching_columns_reject_masked_and_zero_redshift():
     sim = add_matching_columns(sim)
     assert np.isfinite(sim["MAGabs"]).tolist() == [True, False, False]
     assert np.isfinite(sim["RHALFreal"]).tolist() == [True, False, False]
+    sim = _fake_sim(2)
+    sim["angular_size"] = MaskedColumn([0.5, 0.5], mask=[False, True], unit=u.arcsec, fill_value=0.5)
+    assert np.isfinite(add_matching_columns(sim)["RHALFreal"]).tolist() == [True, False]
+    arcsec = add_matching_columns(_fake_sim(2))
+    radians = _fake_sim(2)
+    radians["angular_size"] = radians["angular_size"].to(u.rad)
+    assert np.allclose(add_matching_columns(radians)["RHALFreal"], arcsec["RHALFreal"], rtol=1e-12)
+    unitless = _fake_sim(2)
+    unitless["angular_size"] = [0.5, 0.5]
+    with pytest.raises(ValueError):
+        add_matching_columns(unitless)
 
 
 def test_galaxy_seen_both_ways_matches_itself():

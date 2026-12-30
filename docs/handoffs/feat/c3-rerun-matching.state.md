@@ -7,8 +7,10 @@
 - Review round 1 (Neon, agy_review.sh vs origin/main): 0 HIGH, 10 MEDIUM, review_errors empty.
   Fixed: bool/float match input, tolerance validation, masked columns, z<=0, z_max exclusive in slsim,
   global RNG restored, PSF + redshift-gap caveats, README row.
-- Open: review round 2; push; draft PR; handoff HTML.
-- Next step: run agy_review.sh again; if 0 HIGH, push and open draft PR.
+- Review round 2: 0 HIGH, 11 MEDIUM, no errors. Fixed: masks on unit/match columns, inf tolerances,
+  integer bins, z-grid float edge, z_min check, slsim population caveats. Tests 55 pass, 0 skip.
+- Open: review round 3 (verification); push; draft PR; handoff HTML.
+- Next step: run agy_review.sh; if 0 HIGH, push and open draft PR.
 - Gotchas:
   - PyPI slsim 0.1.1 lacks SkyPy configs; install pinned GitHub commit 70f1a50 (`.[sims]`).
   - slsim's update_cosmology_in_yaml_file rounds m_nu (0.06 -> 0.1 eV): never pass cosmo= to SkyPyPipeline.

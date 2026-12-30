@@ -50,7 +50,8 @@ def test_masked_values_never_match():
     assert match_magnitude_size(mag, [5.0, 5.0], [-20.0], [5.0]).tolist() == [0, -1]
 
 
-@pytest.mark.parametrize("tolerances", [(0, 0.1), (0.2, 0), (-0.2, 0.1), (0.2, -0.5)])
+@pytest.mark.parametrize("tolerances", [(0, 0.1), (0.2, 0), (-0.2, 0.1), (0.2, -0.5), (np.inf, 0.1),
+                                        (0.2, np.inf), (np.nan, 0.1)])
 def test_rejects_non_positive_tolerances(tolerances):
     with pytest.raises(ValueError):
         match_magnitude_size([-20.0], [5.0], [-20.0], [5.0], *tolerances)
@@ -64,3 +65,18 @@ def test_fraction_matched_rejects_masks_and_bad_rows():
             fraction_matched([-20.0, -21.0], bad, [-22, -19])
     with pytest.raises(ValueError):
         fraction_matched([-20.0], [0, 1], [-22, -19])
+
+
+def test_fraction_matched_integer_bins_and_masked_match():
+    from astropy.table import MaskedColumn
+
+    from gravlens_analysis.matching import fraction_matched, reuse_counts
+
+    mag = [-23.0, -22.0, -21.0, -20.0, -19.0, -18.0]
+    _, matched, total = fraction_matched(mag, [-1, -1, 0, 0, -1, -1], 3)
+    assert total.tolist() == [2, 2, 2] and matched.tolist() == [0, 2, 0]
+    masked = MaskedColumn([0, 1], mask=[False, True], fill_value=0)
+    with pytest.raises(ValueError):
+        fraction_matched([-20.0, -21.0], masked, [-22, -19])
+    with pytest.raises(ValueError):
+        reuse_counts(masked, 2)

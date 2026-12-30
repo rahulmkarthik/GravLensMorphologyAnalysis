@@ -41,6 +41,10 @@ The F814W response (`resources/hstacs-f814w.ecsv`) is the SVO Filter Profile Ser
   so small real galaxies appear slightly larger than their intrinsic size.
 - **The matching ignores redshift**, so pairs are typically far apart in redshift (median |Δz| about 2.5 in
   notebook 06), which with no K-correction means different rest-frame light.
+- **slsim's default population has its own limits.** Its magnitude limit (30) applies to the rest-frame
+  B-band luminosity function, not to F814W, and its faint red component gets early-type (Shen et al. 2003)
+  sizes extrapolated far below the luminosities they were fitted at, which gives very compact galaxies.
+  Neither changes the real side; both shape the faint, unmatched end of notebook 06.
 - **Cassata radii are assumed to be in 0.03 arcsec pixels** (see `known_issues.md`).
 - SkyPy draws from NumPy's global random state; `simulate_galaxies` seeds it and restores it afterwards.
 - slsim's redshift grid excludes its upper end; `simulate_galaxies` adds one 0.01 step so `z_max` is included,

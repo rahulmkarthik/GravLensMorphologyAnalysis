@@ -67,7 +67,10 @@ def add_matching_columns(table, cosmology=Planck13):
     """
     z = as_float(table["z"])
     z[~(z > 0)] = np.nan  # z <= 0 has no distance modulus; NaN never matches
-    arcsec = as_float(u.Quantity(table["angular_size"]).to_value(u.arcsec))
+    size = table["angular_size"]
+    if size.unit is None:
+        raise ValueError("angular_size needs a unit")
+    arcsec = as_float(size) * u.Unit(size.unit).to(u.arcsec)  # as_float first: Quantity() drops masks
     table["MAGabs"] = absolute_magnitude(as_float(table["mag_F814W"]), z, cosmology)
     table["RHALFreal"] = physical_size(arcsec, 1.0, z, cosmology)
     return table
@@ -113,16 +116,17 @@ def simulate_galaxies(sky_area, z_max=5.0, cosmology=Planck13, seed=0, config=No
             file.write(text)
         np.random.seed(seed)
         # cosmo=None: the cosmology is already in the configuration (see prepare_config).
-        # slsim's redshift grid is arange(z_min, z_max, 0.01), which excludes z_max: add one step.
+        # slsim's redshift grid is arange(z_min, z_max, 0.01), which excludes z_max: add half a step,
+        # so z_max is included and z_max + 0.01 is not, whatever the float rounding.
         pipeline = SkyPyPipeline(skypy_config=name, sky_area=sky_area, cosmo=None,
-                                 z_min=0.0, z_max=round(z_max + 0.01, 6))
+                                 z_min=0.0, z_max=round(z_max + 0.005, 6))
     finally:
         np.random.set_state(random_state)
         os.remove(name)
     state = pipeline._pipeline  # SkyPy's Pipeline; checked so a changed slsim cannot drift silently
     z_range = np.asarray(state["z_range"])
     if (state["cosmology"] != cosmology or not u.isclose(u.Quantity(state["fsky"]), sky_area)
-            or not np.isclose(z_range.max(), z_max)):
+            or not np.isclose(z_range.max(), z_max) or not np.isclose(z_range.min(), 0.0)):
         raise RuntimeError("slsim's SkyPy pipeline did not use the requested cosmology, sky area or z_max")
     tables = []
     for kind, table in (("blue", pipeline.blue_galaxies), ("red", pipeline.red_galaxies)):

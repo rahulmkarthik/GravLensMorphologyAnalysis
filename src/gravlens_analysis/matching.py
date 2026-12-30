@@ -10,6 +10,8 @@ def as_float(values):
 
 
 def _check_match(match, n_catalog=None):
+    if np.ma.is_masked(match):
+        raise ValueError("match must not be masked; use -1 for no match")
     match = np.asarray(match)
     if match.size == 0:
         return match.astype(int)
@@ -44,8 +46,8 @@ def match_magnitude_size(mag, size, catalog_mag, catalog_size, mag_tolerance=0.2
         Catalog row per simulated galaxy, or -1 without a match. A catalog
         galaxy can be used more than once.
     """
-    if not (mag_tolerance > 0 and size_tolerance > 0):
-        raise ValueError("mag_tolerance and size_tolerance must be positive")
+    if not all(np.isfinite(x) and x > 0 for x in (mag_tolerance, size_tolerance)):
+        raise ValueError("mag_tolerance and size_tolerance must be positive and finite")
 
     def features(m, s):
         with np.errstate(divide="ignore", invalid="ignore"):
@@ -67,13 +69,16 @@ def fraction_matched(mag, match, bins):
     """Fraction of simulated galaxies with a match, per magnitude bin.
 
     Returns ``(fraction, matched, total)`` per bin; ``fraction`` is NaN for an empty bin. Galaxies outside
-    ``bins`` or with a non-finite magnitude are left out.
+    ``bins`` or with a non-finite magnitude are left out. ``bins`` is as for ``numpy.histogram``; an integer
+    gives edges spanning the finite magnitudes of all galaxies, matched or not.
     """
     mag, found = as_float(mag), _check_match(match) >= 0
     if mag.shape != found.shape:
         raise ValueError("mag and match must have the same length")
-    total, _ = np.histogram(mag, bins)
-    matched, _ = np.histogram(mag[found], bins)
+    finite = np.isfinite(mag)
+    edges = np.histogram_bin_edges(mag[finite], bins)
+    total, _ = np.histogram(mag[finite], edges)
+    matched, _ = np.histogram(mag[finite & found], edges)
     with np.errstate(divide="ignore", invalid="ignore"):
         fraction = np.where(total > 0, matched / total, np.nan)
     return fraction, matched, total
