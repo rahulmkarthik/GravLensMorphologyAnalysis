@@ -61,9 +61,11 @@ def prepare_config(config_text, cosmology=Planck13):
 
 
 def add_matching_columns(table, cosmology=Planck13):
-    """Add ``MAGabs`` and ``RHALFreal`` exactly as the real catalog defines them.
+    """Add ``MAGabs`` and ``RHALFreal`` exactly as the real catalog defines them, and ``MB_rest``.
 
     ``table`` needs ``z``, ``mag_F814W`` and ``angular_size`` (arcsec; slsim converts SkyPy's radians).
+    ``MB_rest`` is SkyPy's ``M`` (rest-frame Bessell B, AB, from the same templates ``kcorrection.py`` fits to
+    the real galaxies); NaN if the table has no ``M``.
     """
     z = as_float(table["z"])
     z[~(z > 0)] = np.nan  # z <= 0 has no distance modulus; NaN never matches
@@ -73,6 +75,7 @@ def add_matching_columns(table, cosmology=Planck13):
     arcsec = as_float(size) * u.Unit(size.unit).to(u.arcsec)  # as_float first: Quantity() drops masks
     table["MAGabs"] = absolute_magnitude(as_float(table["mag_F814W"]), z, cosmology)
     table["RHALFreal"] = physical_size(arcsec, 1.0, z, cosmology)
+    table["MB_rest"] = as_float(table["M"]) if "M" in table.colnames else np.full(len(z), np.nan)
     return table
 
 

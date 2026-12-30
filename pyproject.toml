@@ -43,7 +43,7 @@ gravlens_analysis = ["resources/*"]
 testpaths = ["tests"]
 markers = [
     "data: needs the real data files (skipped when absent)",
-    "slsim: needs upstream slsim (skipped when absent)",
+    "slsim: needs the sims extra: upstream slsim, SkyPy, kcorrect (skipped when absent)",
 ]
 
 [tool.ruff]

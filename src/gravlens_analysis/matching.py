@@ -65,6 +65,22 @@ def match_magnitude_size(mag, size, catalog_mag, catalog_size, mag_tolerance=0.2
     return match
 
 
+#: Default magnitude column for matching: rest-frame Bessell B absolute magnitude (``kcorrection.py`` for the real
+#: galaxies, SkyPy's ``M`` for the simulated ones). ``"MAGabs"`` (observed F814W, no K-correction) was the default
+#: before; pass ``magnitude="MAGabs"`` to reproduce it.
+DEFAULT_MAGNITUDE = "MB_rest"
+DEFAULT_SIZE = "RHALFreal"
+
+
+def match_catalogs(sim, real, magnitude=DEFAULT_MAGNITUDE, size=DEFAULT_SIZE, **tolerances):
+    """``match_magnitude_size`` on two tables that share the ``magnitude`` and ``size`` columns."""
+    for table, name in ((sim, "simulated"), (real, "real")):
+        missing = [c for c in (magnitude, size) if c not in table.colnames]
+        if missing:
+            raise KeyError(f"{name} table lacks {missing}; see kcorrection.add_rest_frame_magnitudes")
+    return match_magnitude_size(sim[magnitude], sim[size], real[magnitude], real[size], **tolerances)
+
+
 def fraction_matched(mag, match, bins):
     """Fraction of simulated galaxies with a match, per magnitude bin.
 
