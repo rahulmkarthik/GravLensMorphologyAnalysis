@@ -20,6 +20,12 @@ dependencies = [
 [project.optional-dependencies]
 notebooks = ["getdist>=1.4", "ipykernel>=6", "jupyter>=1.0", "lenstronomy>=1.12"]
 dev = ["pytest>=7", "nbconvert>=7", "ruff>=0.4"]
+# Upstream slsim, pinned; its package metadata omits most of its requirements, so they are listed here.
+sims = [
+    "slsim @ git+https://github.com/LSST-strong-lensing/slsim@70f1a505b95c549e33ae39096b6dcb7220360110",
+    "skypy>=0.5.5", "speclite>=1.0", "colossus", "jaxtronomy", "lenstronomy>=1.14.2", "kcorrect",
+    "uncertainties", "pandas", "tqdm", "pyyaml",
+]
 
 [project.scripts]
 gravlens = "gravlens_analysis.pipeline:main"
@@ -35,7 +41,10 @@ gravlens_analysis = ["resources/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["data: needs the real data files (skipped when absent)"]
+markers = [
+    "data: needs the real data files (skipped when absent)",
+    "slsim: needs upstream slsim (skipped when absent)",
+]
 
 [tool.ruff]
 line-length = 110

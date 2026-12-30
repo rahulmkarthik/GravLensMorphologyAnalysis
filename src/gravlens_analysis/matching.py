@@ -43,3 +43,29 @@ def match_magnitude_size(mag, size, catalog_mag, catalog_size, mag_tolerance=0.2
         found = distance <= 1 + 1e-9
         match[sim_ok[found]] = real_ok[index[found]]
     return match
+
+
+def fraction_matched(mag, match, bins):
+    """Fraction of simulated galaxies with a match, per magnitude bin.
+
+    Returns ``(fraction, matched, total)`` per bin; ``fraction`` is NaN for an empty bin. Galaxies outside
+    ``bins`` or with a non-finite magnitude are left out.
+    """
+    mag, found = np.asarray(mag, float), np.asarray(match) >= 0
+    total, _ = np.histogram(mag, bins)
+    matched, _ = np.histogram(mag[found], bins)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        fraction = np.where(total > 0, matched / total, np.nan)
+    return fraction, matched, total
+
+
+def reuse_counts(match, n_catalog):
+    """How many simulated galaxies were matched to each of the ``n_catalog`` real galaxies."""
+    match = np.asarray(match)
+    if match.size == 0:
+        return np.zeros(n_catalog, int)
+    if not np.issubdtype(match.dtype, np.integer):
+        raise ValueError("match must hold integer catalog rows")
+    if match.max() >= n_catalog or match.min() < -1:
+        raise ValueError("match holds indices outside the catalog")
+    return np.bincount(match[match >= 0], minlength=n_catalog)

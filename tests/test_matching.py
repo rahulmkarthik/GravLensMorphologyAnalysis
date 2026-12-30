@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from gravlens_analysis.matching import match_magnitude_size
 
@@ -19,3 +20,24 @@ def test_result_does_not_depend_on_catalog_range():
 
 def test_invalid_values_never_match():
     assert match_magnitude_size([np.nan, -20.0], [5.0, 0.0], [-20.0, np.nan], [5.0, 5.0]).tolist() == [-1, -1]
+
+
+def test_fraction_matched_per_bin():
+    from gravlens_analysis.matching import fraction_matched
+
+    mag = [-22.5, -22.4, -21.5, -20.5, np.nan, -30.0]
+    match = [3, -1, 0, -1, 2, 1]
+    fraction, matched, total = fraction_matched(mag, match, bins=[-23, -22, -21, -20, -19])
+    assert total.tolist() == [2, 1, 1, 0]
+    assert matched.tolist() == [1, 1, 0, 0]
+    assert fraction[:3].tolist() == [0.5, 1.0, 0.0] and np.isnan(fraction[3])
+
+
+def test_reuse_counts():
+    from gravlens_analysis.matching import reuse_counts
+
+    assert reuse_counts([2, -1, 2, 0], 4).tolist() == [1, 0, 2, 0]
+    assert reuse_counts([], 2).tolist() == [0, 0]
+    for bad in ([4], [-2], [1.0]):
+        with pytest.raises(ValueError):
+            reuse_counts(bad, 4)
