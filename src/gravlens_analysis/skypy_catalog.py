@@ -103,12 +103,13 @@ def simulate_galaxies(sky_area, z_max=5.0, cosmology=Planck13, seed=0, config=No
     import os
     import tempfile
 
+    if not (0 < z_max and np.isclose(round(z_max, 2), z_max)):
+        raise ValueError("z_max must be positive and a multiple of 0.01 (slsim's redshift step)")
+
     from astropy.table import vstack
     from slsim.Pipelines.skypy_pipeline import SkyPyPipeline
     from slsim.Util.data_path import data_path
 
-    if not (0 < z_max and np.isclose(round(z_max, 2), z_max)):
-        raise ValueError("z_max must be positive and a multiple of 0.01 (slsim's redshift step)")
     load_f814w()
     config = config or data_path("SkyPy", "lsst-like_triple_SF.yml")
     with open(config, encoding="utf-8") as file:
