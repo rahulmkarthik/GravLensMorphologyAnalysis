@@ -18,16 +18,28 @@ The intermediate files `source_morphology_down_selected_catalog*.h5` have correc
 The rebuilt training set contains exactly the same 2,140 galaxies as the old one, with the same weights to within
 rounding, apart from a few galaxies on histogram bin edges.
 
+## Changed after 0.2
+
+| Change | Default now | Old behaviour, still available | Effect |
+|---|---|---|---|
+| **Asymmetry weights** covered only 0 to 0.1 | Range -0.02 to 1.0; files in `data/processed_asym_extended/` | `weighting.RANGES_V02`, `gravlens training --asymmetry-range v0.2`, files in `data/processed/` | Zero weight 40.6% → 0%; effective N 953 → 907; reweighted mean asymmetry 0.061 → 0.170 (parent 0.191) |
+| **Matching without K-correction** (observed F814W `MAGabs`) | Rest-frame Bessell B `MB_rest` ([matching.md](matching.md)) | `match_catalogs(..., magnitude="MAGabs")` | Matched 50% → 63%; training galaxies used 52% → 78% |
+
 ## Open questions
 
-These are scientific choices, left as they were:
+Scientific choices and known limits, left as they are:
 
-* **The asymmetry weights ignore 41% of the training sample.** Their range stops at 0.1, and galaxies beyond it get weight zero.
 * **Weights are one-dimensional.** Correcting one parameter does not correct the others, although they are strongly correlated.
 * **The selection has almost no galaxies with Gini below 0.4**, so weighting cannot recover that part of the population.
 * **Validation weights are computed from 98 galaxies in 100 bins**, so they are very noisy.
 * **Measured Gini values are about 0.1 higher than Cassata's**, probably because we use a circular aperture and no segmentation map.
 * **Cassata radii are assumed to be in 0.03 arcsec pixels**, the scale of the stamps.
+* **Real sizes include the HST PSF.** They are a median 3% too large for the training galaxies (8% for the parent). A
+  quadrature correction does not hold for the ACS PSF, so they are not corrected ([matching.md](matching.md)).
+* **Rest-frame magnitudes of 41% of the training galaxies are approximate** (about 0.26 mag): they lie outside the
+  COSMOS2020 footprint or lack usable photometry, so they use F814W and a calibrated correction.
+* **The Gini range (0.3 to 0.7) gives 0.9% of the training sample zero weight.** Not changed; noted for the author.
+* **`MAGabs` in the catalog is still observed-frame F814W** without K-correction; only the matching uses `MB_rest`.
 
 ## The slsim fork
 

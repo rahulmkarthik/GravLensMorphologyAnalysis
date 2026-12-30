@@ -28,9 +28,9 @@ structure in the lens. The thesis asked how to put realistic galaxies into those
 |---|---|---|
 | Match COSMOS images to a morphology catalog | `catalog.py`, [notebook 2](../notebooks/02_morphology_catalog.ipynb) | Rebuilt and tested |
 | Select galaxies usable as lensed sources (2,238) | `selection.py` | Reproduced: 2,140 training + 98 validation |
-| Weight them back to the parent population | `weighting.py`, [notebook 3](../notebooks/03_training_sample.ipynb) | Reproduced |
+| Weight them back to the parent population | `weighting.py`, [notebook 3](../notebooks/03_training_sample.ipynb) | Reproduced, then corrected: the asymmetry range stopped at 0.1 and gave 41% of the training galaxies zero weight; it now covers all of them (reweighted mean asymmetry 0.170 against 0.191 for the parent, was 0.061) |
 | Compare a real source with a Sérsic source | [Notebook 5](../notebooks/05_lensing_sersic_vs_real.ipynb) | Redone: one galaxy against its own fit |
-| Match real galaxies to simulated ones by luminosity and size | `matching.py` | Corrected, tested and rerun ([notebook 6](../notebooks/06_skypy_matching.ipynb)): about 50% of simulated galaxies find a match. No K-correction yet |
+| Match real galaxies to simulated ones by luminosity and size | `matching.py`, `kcorrection.py` | Corrected, tested and rerun ([notebook 6](../notebooks/06_skypy_matching.ipynb)) in K-corrected rest-frame B: 62.7-63.9% of simulated galaxies find a match (50.0-50.7% without K-correction) and 78-79% of training galaxies are used. Sizes still include the telescope's blurring (median 3%) |
 | Use real images in the LSST simulator slsim | Separate slsim fork | Not ported |
 | Infer the subhalo mass function | Not here: work led by Alan Huang and Sebastian Wagner-Carena, to whom the thesis supplied the image catalog | **No dark-matter inference result exists in this repository** |
 

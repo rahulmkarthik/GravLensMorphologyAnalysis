@@ -27,6 +27,21 @@ observed-frame F814W `MAGabs` with no K-correction, stays available as `match_ca
 | Size | Cassata `RHALF` → `RHALFreal` (proper Mpc) via `catalog.physical_size` | SkyPy `angular_size` → `RHALFreal` via the same function |
 | Cosmology | Planck13 | Planck13, inside SkyPy too |
 
+## Results (notebook 06)
+
+SkyPy over 0.01 deg² (about 14,700 galaxies, z 0 to 5), matched to the 2,140 training galaxies with the default
+tolerances (0.2 mag, 10% in size). "Old" is observed-frame F814W `MAGabs`; "new" is the default rest-frame B.
+
+| Seed | Matched, old | Matched, new | Training used, old | Training used, new | Max reuse, old / new | Top-1% share, old / new |
+|---|---|---|---|---|---|---|
+| 0 | 50.0% | 62.7% | 51.4% | 77.8% | 147 / 105 | 20.7% / 14.8% |
+| 1 | 50.4% | 63.9% | 51.6% | 78.0% | 136 / 124 | 20.7% / 14.7% |
+| 2 | 50.5% | 63.2% | 53.0% | 79.4% | 128 / 123 | 20.8% / 14.9% |
+| 3 | 50.7% | 62.7% | 52.3% | 78.6% | 139 / 104 | 19.9% / 14.4% |
+
+Inside the training sample's rest-frame B range (about -17.5 to -22.5) over 90% of simulated galaxies are matched;
+fainter than about -16 almost none are. This measures coverage, not any dark-matter quantity.
+
 ## Rest-frame magnitudes of the real galaxies
 
 **Why Bessell B.** SkyPy draws each galaxy's absolute magnitude `M` in rest-frame Bessell B (speclite

@@ -4,6 +4,7 @@
 \usepackage{lmodern,booktabs,xltabular,enumitem,parskip,amsmath}
 \usepackage[hidelinks]{hyperref}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\emergencystretch=2em
 \begin{document}
 \begin{center}{\Large\bfseries Corrections to the thesis}\\[4pt]
 \emph{Source Morphology in Gravitational Lensing and Its Impact on Dark Matter Inference}\\
@@ -14,7 +15,8 @@ The submitted thesis (\texttt{thesis.pdf}) is unchanged. This document corrects 
 \section*{Summary}
 \begin{itemize}[nosep]
 \item The catalog, the selected galaxies and their weights hold up when rebuilt.
-\item The simulated-to-real matching (Chapter 6) was wrong and has been replaced.
+\item The simulated-to-real matching (Chapter 6) was wrong and has been replaced; it now uses K-corrected magnitudes.
+\item The asymmetry weights ignored 41\% of the training galaxies; they now cover all of them.
 \item The thesis did not measure any effect on subhalo detection or on the subhalo mass function. Statements that it did are withdrawn.
 \item Older weighted image files paired images with the wrong labels. Any network trained on one needs checking.
 \end{itemize}
@@ -46,20 +48,22 @@ Abstract & Results ``demonstrate the significance of realistic source modeling f
 \[ M = m - 5\log_{10}\!\left(D_L/10\,\mathrm{pc}\right),\qquad D_L=(1+z)^2 D_A , \]
 so the old values were too faint by $10\log_{10}(1+z)$: 1.8 mag at $z=0.5$ and 3.0 mag at $z=1$.
 
-\textbf{Matching (6.3).} Each catalog was scaled by its own range before the nearest galaxy was found, so ``nearest'' pairs could be far apart. In a mock test the typical error was 3 mag in brightness and a factor of about 6 in size. Both catalogs now share one scale, with limits of 0.2 mag and 10\% in size. Real and simulated galaxies use the same band, cosmology and distance definition.
+\textbf{Matching (6.3).} Each catalog was scaled by its own range before the nearest galaxy was found, so ``nearest'' pairs could be far apart. In a mock test the typical error was 3 mag in brightness and a factor of about 6 in size. Both catalogs now share one scale, with limits of 0.2 mag and 10\% in size. Real and simulated galaxies use the same cosmology and distance definition, and are now compared in the same rest-frame band (Bessell $B$): the simulated galaxies' own absolute magnitudes, and for the real galaxies a fit of the same spectral templates to their COSMOS2020 photometry from $u$ to $K_s$.
 
 \textbf{M20 (4.2).} The definition in the thesis is correct. The code ranked pixels by second moment instead of by flux. Its output correlated with the published values at $-0.28$; the corrected code gives $+0.95$. The published M20 column was not affected.
+
+\textbf{Asymmetry weights (Chapter 5).} The histogram range for asymmetry stopped at 0.1, so 41\% of the training galaxies got zero asymmetry weight, and the reweighted sample had a mean asymmetry of 0.061 against 0.191 for the parent population. The range now covers every galaxy ($-0.02$ to 1.0), with the same bins and cap: no galaxy gets zero weight, the reweighted mean is 0.170, and the effective sample size changes from 953 to 907. The other parameters' weights are unchanged.
 
 \textbf{Images and labels (5.2).} Images were stored in alphabetical key order while weights and redshifts were in catalog order, so nearly every galaxy in the old weighted files carried another galaxy's labels. The old validation file also held 24 arbitrary galaxies instead of the intended 98.
 
 \section*{The matching, redone (replaces Figs.~19--21)}
-With corrected distances and matching, about 14{,}700 simulated galaxies (SkyPy, 0.01\,deg$^2$, $0<z<5$, four random seeds) were matched to the 2{,}140 training galaxies:
+With corrected distances, matching and K-corrections, about 14{,}700 simulated galaxies (SkyPy, 0.01\,deg$^2$, $0<z<5$, four random seeds) were matched to the 2{,}140 training galaxies in rest-frame $B$ absolute magnitude and half-light radius:
 \begin{itemize}[nosep]
-\item 50.0\% to 50.7\% find a real galaxy; inside the training sample's own brightness range, about 85\% to 100\% do.
-\item Fainter than about $M=-17$ almost none do, because the selection leaves no faint real galaxies.
-\item 51\% to 53\% of the real galaxies are used at all, and the most-used 1\% supply about 21\% of the matches.
+\item 62.7\% to 63.9\% find a real galaxy (50.0\% to 50.7\% without K-correction); inside the training sample's own brightness range, over 90\% do.
+\item Fainter than about $M_B=-16$ almost none do, because the selection leaves no faint real galaxies.
+\item 77.8\% to 79.4\% of the real galaxies are used at all (51\% to 53\% before), and the most-used 1\% supply about 15\% of the matches (21\% before).
 \end{itemize}
-\textbf{Still approximate.} There is no K-correction, and matched pairs are typically about 2.5 apart in redshift, so they compare different rest-frame light. Real sizes include the telescope's blurring; simulated sizes do not. These limits are being worked on.
+\textbf{Uncertainties.} The rest-frame magnitudes of the 59\% of training galaxies with COSMOS2020 photometry are good to about 0.1\,mag; the other 41\%, outside that catalog's footprint or without usable photometry, use their F814W magnitude and a calibrated correction good to about 0.26\,mag. Photometric redshifts add about 0.1\,mag. The telescope's blurring makes the real galaxies' sizes a median 3\% too large (13\% of them by more than 10\%); no simple correction holds for the HST PSF, so sizes are not corrected, and doing so changes the matched fraction by less than one percentage point. Matched pairs are still typically about 2.3 apart in redshift. No tolerance was tuned.
 
 \section*{Figures}
 \begin{itemize}[nosep]
