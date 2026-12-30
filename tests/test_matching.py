@@ -41,3 +41,26 @@ def test_reuse_counts():
     for bad in ([4], [-2], [1.0]):
         with pytest.raises(ValueError):
             reuse_counts(bad, 4)
+
+
+def test_masked_values_never_match():
+    from astropy.table import MaskedColumn
+
+    mag = MaskedColumn([-20.0, -20.0], mask=[False, True], fill_value=-20.0)
+    assert match_magnitude_size(mag, [5.0, 5.0], [-20.0], [5.0]).tolist() == [0, -1]
+
+
+@pytest.mark.parametrize("tolerances", [(0, 0.1), (0.2, 0), (-0.2, 0.1), (0.2, -0.5)])
+def test_rejects_non_positive_tolerances(tolerances):
+    with pytest.raises(ValueError):
+        match_magnitude_size([-20.0], [5.0], [-20.0], [5.0], *tolerances)
+
+
+def test_fraction_matched_rejects_masks_and_bad_rows():
+    from gravlens_analysis.matching import fraction_matched
+
+    for bad in ([True, False], [0.5, -1.0], [0, -2]):
+        with pytest.raises(ValueError):
+            fraction_matched([-20.0, -21.0], bad, [-22, -19])
+    with pytest.raises(ValueError):
+        fraction_matched([-20.0], [0, 1], [-22, -19])

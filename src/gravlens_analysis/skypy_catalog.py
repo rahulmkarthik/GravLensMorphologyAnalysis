@@ -17,6 +17,7 @@ import numpy as np
 from astropy.cosmology import Planck13
 
 from .catalog import absolute_magnitude, physical_size
+from .matching import as_float
 
 #: speclite name of the HST ACS/WFC F814W response shipped in ``resources/``.
 F814W = "hstacs-f814w"
@@ -64,9 +65,10 @@ def add_matching_columns(table, cosmology=Planck13):
 
     ``table`` needs ``z``, ``mag_F814W`` and ``angular_size`` (arcsec; slsim converts SkyPy's radians).
     """
-    z = np.asarray(table["z"], float)
-    arcsec = u.Quantity(table["angular_size"]).to_value(u.arcsec)
-    table["MAGabs"] = absolute_magnitude(np.asarray(table["mag_F814W"], float), z, cosmology)
+    z = as_float(table["z"])
+    z[~(z > 0)] = np.nan  # z <= 0 has no distance modulus; NaN never matches
+    arcsec = as_float(u.Quantity(table["angular_size"]).to_value(u.arcsec))
+    table["MAGabs"] = absolute_magnitude(as_float(table["mag_F814W"]), z, cosmology)
     table["RHALFreal"] = physical_size(arcsec, 1.0, z, cosmology)
     return table
 
@@ -83,7 +85,7 @@ def simulate_galaxies(sky_area, z_max=5.0, cosmology=Planck13, seed=0, config=No
     cosmology : astropy.cosmology.Cosmology
         Used by SkyPy *and* for ``MAGabs`` and ``RHALFreal``. Keep it equal to the real catalog's.
     seed : int
-        SkyPy draws from NumPy's global random state; it is seeded here.
+        SkyPy draws from NumPy's global random state; it is seeded here and restored afterwards.
     config : str, optional
         Path of an slsim SkyPy configuration; default is slsim's default (``lsst-like_triple_SF.yml``).
 
@@ -103,18 +105,25 @@ def simulate_galaxies(sky_area, z_max=5.0, cosmology=Planck13, seed=0, config=No
     config = config or data_path("SkyPy", "lsst-like_triple_SF.yml")
     with open(config, encoding="utf-8") as file:
         text = prepare_config(file.read(), cosmology)
+    random_state = np.random.get_state()
     with tempfile.NamedTemporaryFile("w", suffix=".yml", delete=False, encoding="utf-8") as tmp:
-        tmp.write(text)
+        name = tmp.name
     try:
+        with open(name, "w", encoding="utf-8") as file:
+            file.write(text)
         np.random.seed(seed)
         # cosmo=None: the cosmology is already in the configuration (see prepare_config).
-        pipeline = SkyPyPipeline(skypy_config=tmp.name, sky_area=sky_area, cosmo=None,
-                                 z_min=0.0, z_max=z_max)
+        # slsim's redshift grid is arange(z_min, z_max, 0.01), which excludes z_max: add one step.
+        pipeline = SkyPyPipeline(skypy_config=name, sky_area=sky_area, cosmo=None,
+                                 z_min=0.0, z_max=round(z_max + 0.01, 6))
     finally:
-        os.remove(tmp.name)
+        np.random.set_state(random_state)
+        os.remove(name)
     state = pipeline._pipeline  # SkyPy's Pipeline; checked so a changed slsim cannot drift silently
-    if state["cosmology"] != cosmology or not u.isclose(u.Quantity(state["fsky"]), sky_area):
-        raise RuntimeError("slsim's SkyPy pipeline did not use the requested cosmology or sky area")
+    z_range = np.asarray(state["z_range"])
+    if (state["cosmology"] != cosmology or not u.isclose(u.Quantity(state["fsky"]), sky_area)
+            or not np.isclose(z_range.max(), z_max)):
+        raise RuntimeError("slsim's SkyPy pipeline did not use the requested cosmology, sky area or z_max")
     tables = []
     for kind, table in (("blue", pipeline.blue_galaxies), ("red", pipeline.red_galaxies)):
         table = table.copy()

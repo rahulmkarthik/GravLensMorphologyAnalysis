@@ -37,7 +37,13 @@ The F814W response (`resources/hstacs-f814w.ecsv`) is the SVO Filter Profile Ser
   cosmology. The test confirms SkyPy's own `physical_size` equals our `RHALFreal` to 1e-8.
 - **No K-correction on either side.** `MAGabs` is the observed F814W magnitude moved to 10 pc. A simulated
   galaxy at z = 2 and a real one at z = 0.3 are compared in different rest-frame light.
+- **Real sizes include the PSF; SkyPy sizes do not.** Cassata measured `RHALF` on PSF-convolved HST images,
+  so small real galaxies appear slightly larger than their intrinsic size.
+- **The matching ignores redshift**, so pairs are typically far apart in redshift (median |Δz| about 2.5 in
+  notebook 06), which with no K-correction means different rest-frame light.
 - **Cassata radii are assumed to be in 0.03 arcsec pixels** (see `known_issues.md`).
-- SkyPy draws from NumPy's global random state; `simulate_galaxies` seeds it.
-- The matching does not use redshift. Moving a real galaxy to the simulated galaxy's redshift is the next
+- SkyPy draws from NumPy's global random state; `simulate_galaxies` seeds it and restores it afterwards.
+- slsim's redshift grid excludes its upper end; `simulate_galaxies` adds one 0.01 step so `z_max` is included,
+  and checks the grid it got.
+- Moving a real galaxy to the simulated galaxy's redshift is the next
   roadmap item.

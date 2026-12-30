@@ -56,6 +56,7 @@ multiply them.
 | [03_training_sample](notebooks/03_training_sample.ipynb) | How biased is the selection, and do the weights fix it? |
 | [04_morphology_from_stamps](notebooks/04_morphology_from_stamps.ipynb) | Do our own measurements agree with the published ones? |
 | [05_lensing_sersic_vs_real](notebooks/05_lensing_sersic_vs_real.ipynb) | What does a smooth Sérsic source miss once lensed? |
+| [06_skypy_matching](notebooks/06_skypy_matching.ipynb) | How much of a SkyPy population can real galaxies stand in for, and how often is each reused? Needs the `sims` extra ([docs/matching.md](docs/matching.md)) |
 
 ## What the parameters look like
 

@@ -4,7 +4,7 @@ import astropy.units as u
 import numpy as np
 import pytest
 from astropy.cosmology import FlatLambdaCDM, Planck13, Planck18
-from astropy.table import Table
+from astropy.table import MaskedColumn, Table
 
 from gravlens_analysis.catalog import absolute_magnitude, physical_size
 from gravlens_analysis.matching import match_magnitude_size
@@ -61,6 +61,14 @@ def test_matching_columns_use_luminosity_distance_and_proper_size():
     assert np.allclose(sim["RHALFreal"], proper)
 
 
+def test_matching_columns_reject_masked_and_zero_redshift():
+    sim = _fake_sim(3)
+    sim["z"] = MaskedColumn([0.5, 0.5, 0.0], mask=[False, True, False])
+    sim = add_matching_columns(sim)
+    assert np.isfinite(sim["MAGabs"]).tolist() == [True, False, False]
+    assert np.isfinite(sim["RHALFreal"]).tolist() == [True, False, False]
+
+
 def test_galaxy_seen_both_ways_matches_itself():
     """A simulated galaxy entered as if it were a real one (F814W mag, half-light radius in 0.03 arcsec
     pixels, photo-z) gets the same MAGabs and RHALFreal, so it matches itself."""
@@ -82,7 +90,12 @@ def test_upstream_slsim_catalog_uses_our_cosmology():
     pytest.importorskip("slsim", reason="upstream slsim not installed (see docs/matching.md)")
     from gravlens_analysis.skypy_catalog import simulate_galaxies
 
-    sim = simulate_galaxies(0.0005 * u.deg**2, seed=3)
+    np.random.seed(123)
+    expected_next = np.random.rand()
+    np.random.seed(123)
+    sim = simulate_galaxies(0.0005 * u.deg**2, z_max=3.0, seed=3)
+    assert np.random.rand() == expected_next  # the caller's random state is restored
+    assert 2.5 < sim["z"].max() <= 3.0
     assert len(sim) > 100 and set(sim["type"]) == {"blue", "red"}
     # SkyPy's own proper size agrees with ours only if SkyPy ran in Planck13 (slsim's cosmo=... would not).
     assert np.allclose(u.Quantity(sim["physical_size"]).to_value(u.Mpc), sim["RHALFreal"], rtol=1e-8)
@@ -90,5 +103,5 @@ def test_upstream_slsim_catalog_uses_our_cosmology():
     # F814W lies between LSST i and z: close to i, but not identical.
     diff = np.asarray(sim["mag_F814W"] - sim["mag_i"])
     assert 0 < np.abs(np.median(diff)) < 0.5
-    again = simulate_galaxies(0.0005 * u.deg**2, seed=3)
+    again = simulate_galaxies(0.0005 * u.deg**2, z_max=3.0, seed=3)
     assert np.array_equal(sim["MAGabs"], again["MAGabs"])

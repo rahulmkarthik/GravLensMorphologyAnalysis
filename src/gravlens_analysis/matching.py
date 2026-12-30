@@ -4,6 +4,22 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 
+def as_float(values):
+    """Float array with masked entries (astropy MaskedColumn, numpy masked array) set to NaN."""
+    return np.ma.filled(np.ma.asarray(values, dtype=float), np.nan)
+
+
+def _check_match(match, n_catalog=None):
+    match = np.asarray(match)
+    if match.size == 0:
+        return match.astype(int)
+    if not np.issubdtype(match.dtype, np.integer) or np.issubdtype(match.dtype, np.bool_):
+        raise ValueError("match must hold integer catalog rows, as match_magnitude_size returns")
+    if match.min() < -1 or (n_catalog is not None and match.max() >= n_catalog):
+        raise ValueError("match holds indices outside the catalog")
+    return match
+
+
 def match_magnitude_size(mag, size, catalog_mag, catalog_size, mag_tolerance=0.2, size_tolerance=0.1):
     """Closest catalog galaxy within a magnitude and fractional size tolerance.
 
@@ -28,10 +44,12 @@ def match_magnitude_size(mag, size, catalog_mag, catalog_size, mag_tolerance=0.2
         Catalog row per simulated galaxy, or -1 without a match. A catalog
         galaxy can be used more than once.
     """
+    if not (mag_tolerance > 0 and size_tolerance > 0):
+        raise ValueError("mag_tolerance and size_tolerance must be positive")
+
     def features(m, s):
         with np.errstate(divide="ignore", invalid="ignore"):
-            columns = [np.asarray(m, float) / mag_tolerance,
-                       np.log(np.asarray(s, float)) / np.log1p(size_tolerance)]
+            columns = [as_float(m) / mag_tolerance, np.log(as_float(s)) / np.log1p(size_tolerance)]
         return np.column_stack(columns)
 
     sim, real = features(mag, size), features(catalog_mag, catalog_size)
@@ -51,7 +69,9 @@ def fraction_matched(mag, match, bins):
     Returns ``(fraction, matched, total)`` per bin; ``fraction`` is NaN for an empty bin. Galaxies outside
     ``bins`` or with a non-finite magnitude are left out.
     """
-    mag, found = np.asarray(mag, float), np.asarray(match) >= 0
+    mag, found = as_float(mag), _check_match(match) >= 0
+    if mag.shape != found.shape:
+        raise ValueError("mag and match must have the same length")
     total, _ = np.histogram(mag, bins)
     matched, _ = np.histogram(mag[found], bins)
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -61,11 +81,5 @@ def fraction_matched(mag, match, bins):
 
 def reuse_counts(match, n_catalog):
     """How many simulated galaxies were matched to each of the ``n_catalog`` real galaxies."""
-    match = np.asarray(match)
-    if match.size == 0:
-        return np.zeros(n_catalog, int)
-    if not np.issubdtype(match.dtype, np.integer):
-        raise ValueError("match must hold integer catalog rows")
-    if match.max() >= n_catalog or match.min() < -1:
-        raise ValueError("match holds indices outside the catalog")
+    match = _check_match(match, n_catalog)
     return np.bincount(match[match >= 0], minlength=n_catalog)
