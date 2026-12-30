@@ -26,8 +26,9 @@ Nothing under `data/` is tracked by git. The code finds it through `gravlens_ana
 | `raw/cosmos2006/` | 2006 photometry and photo-z tables, 1.4 GB | IRSA; not used |
 | `interim/stamps_with_morphology.fits` | Stamps matched to Cassata, 55,360 rows | `gravlens catalog` |
 | `interim/cosmos2020_farmer_photometry.fits` | Corrected 13-band photometry in µJy, 746,976 rows | `gravlens photometry` |
-| `processed/weighted_catalog_training.h5` | 2,140 galaxies | `gravlens training` |
-| `processed/weighted_catalog_validation.h5` | 98 galaxies, none shared with training | `gravlens training` |
+| `processed_asym_extended/weighted_catalog_training.h5` | 2,140 galaxies; default, asymmetry weights over -0.02 to 1.0 | `gravlens training` |
+| `processed_asym_extended/weighted_catalog_validation.h5` | 98 galaxies, none shared with training | `gravlens training` |
+| `processed/weighted_catalog_*.h5` | Version 0.2 files: same galaxies, asymmetry weights over 0 to 0.1 (41% of training at zero). `paths.training_file(split, "v0.2")` | `gravlens training --asymmetry-range v0.2` |
 | `simulations/paltas_nfw_subhalos/` | 100,000 simulated lenses, see below | `make_images_nfwsh.py` |
 | `legacy/` | Everything from before the 0.2 clean-up | See [legacy_map.md](legacy_map.md) |
 

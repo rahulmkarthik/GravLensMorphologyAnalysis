@@ -23,9 +23,20 @@ PHOTOMETRY = INTERIM / "cosmos2020_farmer_photometry.fits"
 MORPHOLOGY_CATALOG = INTERIM / "stamps_with_morphology.fits"
 
 
-def training_file(split):
-    """Path of the HDF5 file for ``split`` ("training" or "validation")."""
-    return PROCESSED / f"weighted_catalog_{split}.h5"
+#: Weighted files made with the default (extended) asymmetry range. ``PROCESSED`` keeps the version 0.2 files,
+#: whose asymmetry range stops at 0.1; they are never overwritten by the default pipeline.
+PROCESSED_ASYM_EXTENDED = DATA / "processed_asym_extended"
+TRAINING_VARIANTS = {"extended": PROCESSED_ASYM_EXTENDED, "v0.2": PROCESSED}
+
+
+def training_file(split, variant="extended"):
+    """Path of the HDF5 file for ``split`` ("training" or "validation").
+
+    ``variant`` "extended" (default): weights with the full asymmetry range. "v0.2": the original files.
+    """
+    if variant not in TRAINING_VARIANTS:
+        raise ValueError(f"variant must be one of {sorted(TRAINING_VARIANTS)}")
+    return TRAINING_VARIANTS[variant] / f"weighted_catalog_{split}.h5"
 
 
 def require(path):

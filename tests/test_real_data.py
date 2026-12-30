@@ -22,11 +22,12 @@ def test_catalog(parent):
     assert parent["MATCH_SEP"].max() < 1
 
 
+@pytest.mark.parametrize("variant", ["extended", "v0.2"])
 @pytest.mark.parametrize("split, size", [("training", 2140), ("validation", 98)])
-def test_training_files_are_aligned(parent, split, size):
-    path = paths.training_file(split)
+def test_training_files_are_aligned(parent, split, size, variant):
+    path = paths.training_file(split, variant)
     if not path.exists():
-        pytest.skip("run `gravlens training` first")
+        pytest.skip(f"run `gravlens training --asymmetry-range {variant}` first")
     data = training_set.read_training_set(path)
     assert len(data["IDENT"]) == size
     row = np.searchsorted(parent["IDENT"], data["IDENT"])
@@ -43,3 +44,25 @@ def test_training_files_are_aligned(parent, split, size):
             np.testing.assert_array_equal(
                 data["galaxy_images"][where[k]], training_set.center_fit(stamp)
             )
+
+
+@pytest.mark.parametrize("split", ["training", "validation"])
+def test_v02_weights_reproduced_and_extended_range_drops_no_galaxy(parent, split):
+    from gravlens_analysis import selection
+
+    old, new = paths.training_file(split, "v0.2"), paths.training_file(split, "extended")
+    if not (old.exists() and new.exists()):
+        pytest.skip("run `gravlens training` for both asymmetry ranges first")
+    sample = dict(zip(("training", "validation"), selection.split_catalog(parent)))[split]
+    stored_old = training_set.read_training_set(old, images=False)
+    stored_new = training_set.read_training_set(new, images=False)
+    np.testing.assert_array_equal(stored_old["IDENT"], sample["IDENT"])
+    np.testing.assert_array_equal(stored_new["IDENT"], sample["IDENT"])
+    recomputed = weighting.compute_all_weights(sample, parent, ranges=weighting.RANGES_V02)
+    for name in weighting.RANGES:
+        np.testing.assert_allclose(recomputed[name], stored_old[f"{name}_weights"], rtol=1e-6, atol=0)
+        if name != "ASYMMETRY":  # only the asymmetry range changed
+            np.testing.assert_array_equal(stored_new[f"{name}_weights"], stored_old[f"{name}_weights"])
+    assert np.all(stored_new["ASYMMETRY_weights"] > 0)
+    if split == "training":
+        assert np.mean(stored_old["ASYMMETRY_weights"] == 0) == pytest.approx(0.406, abs=0.001)

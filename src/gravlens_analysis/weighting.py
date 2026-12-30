@@ -2,16 +2,29 @@
 
 import numpy as np
 
-#: Histogram range per morphology parameter (sizes in physical Mpc).
-RANGES = {
-    "GINI": (0.3, 0.7),
-    "RPETROreal": (0.0, 0.03),
-    "M20": (-3.0, 0.0),
-    "Axial_Ratio": (0.1, 1.0),
-    "CONCPETRO": (2.0, 6.0),
-    "RHALFreal": (0.0, 0.01),
-    "ASYMMETRY": (0.0, 0.1),
-}
+#: Asymmetry range up to version 0.2. It gives 41% of the training sample zero weight (asymmetry above 0.1).
+ASYMMETRY_RANGE_V02 = (0.0, 0.1)
+#: Default asymmetry range: every finite Cassata asymmetry in the parent catalog (-0.014 to 0.963) lies inside,
+#: so no training galaxy gets zero asymmetry weight for falling outside the histogram.
+ASYMMETRY_RANGE = (-0.02, 1.0)
+
+
+def make_ranges(asymmetry_range=ASYMMETRY_RANGE):
+    """Histogram range per morphology parameter (sizes in physical Mpc), with the given asymmetry range."""
+    return {
+        "GINI": (0.3, 0.7),
+        "RPETROreal": (0.0, 0.03),
+        "M20": (-3.0, 0.0),
+        "Axial_Ratio": (0.1, 1.0),
+        "CONCPETRO": (2.0, 6.0),
+        "RHALFreal": (0.0, 0.01),
+        "ASYMMETRY": tuple(asymmetry_range),
+    }
+
+
+#: Default ranges. ``RANGES_V02`` reproduces the weights of version 0.2 (the files in ``data/processed``).
+RANGES = make_ranges()
+RANGES_V02 = make_ranges(ASYMMETRY_RANGE_V02)
 
 
 def compute_weights(sample, parent, value_range, bins=100, cap_percentile=95):

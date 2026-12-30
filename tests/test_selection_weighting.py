@@ -69,3 +69,24 @@ def test_percentile_neighbours_rejects_inputs_that_would_break_the_contract():
         with pytest.raises(ValueError):
             selection.percentile_neighbours(np.arange(20.0), bad_ident, q)
     assert selection.percentile_neighbours(np.arange(20.0), ident, 0.5).tolist() == [9, 10, 11]
+
+
+def test_asymmetry_ranges():
+    assert weighting.RANGES["ASYMMETRY"] == weighting.ASYMMETRY_RANGE == (-0.02, 1.0)
+    assert weighting.RANGES_V02["ASYMMETRY"] == (0.0, 0.1)
+    assert {k: v for k, v in weighting.RANGES.items() if k != "ASYMMETRY"} == {
+        k: v for k, v in weighting.RANGES_V02.items() if k != "ASYMMETRY"}
+    rng = np.random.default_rng(3)
+    parent = rng.uniform(-0.014, 0.96, 5000)
+    sample = parent[::5]
+    assert np.all(weighting.compute_weights(sample, parent, weighting.ASYMMETRY_RANGE) > 0)
+    assert np.mean(weighting.compute_weights(sample, parent, weighting.ASYMMETRY_RANGE_V02) == 0) > 0.8
+
+
+def test_training_file_variants():
+    from gravlens_analysis import paths
+
+    assert paths.training_file("training").parent == paths.PROCESSED_ASYM_EXTENDED
+    assert paths.training_file("training", "v0.2") == paths.PROCESSED / "weighted_catalog_training.h5"
+    with pytest.raises(ValueError):
+        paths.training_file("training", "v0.1")
