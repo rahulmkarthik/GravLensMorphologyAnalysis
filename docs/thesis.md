@@ -6,11 +6,12 @@ Dr. Simon Birrer).
 
 | Document | What it is |
 |---|---|
-| [thesis.pdf](thesis/thesis.pdf) | The thesis, 30 pages, May 2025 |
+| [corrections.pdf](thesis/corrections.pdf) | **Read this first.** Corrected statements, methods and conclusion |
+| [thesis.pdf](thesis/thesis.pdf) | The thesis as submitted, 30 pages, May 2025 |
 | [defense_slides.pptx](thesis/defense_slides.pptx) | Defense slides |
 | [defense_script.docx](thesis/defense_script.docx), [defense_talking_points.docx](thesis/defense_talking_points.docx) | Speaking notes; drafts with placeholders |
 
-These are unedited and predate the fixes in version 0.2. Where they disagree with this page or
+The thesis, slides and speaking notes are unedited and predate the fixes in version 0.2. Where they disagree with the corrections, this page or
 [known_issues.md](known_issues.md), trust the latter. Do not quote numbers from the speaking notes: several, such as a 20% bias in the
 subhalo mass function, have no supporting calculation in this repository.
 
@@ -29,7 +30,7 @@ structure in the lens. The thesis asked how to put realistic galaxies into those
 | Select galaxies usable as lensed sources (2,238) | `selection.py` | Reproduced: 2,140 training + 98 validation |
 | Weight them back to the parent population | `weighting.py`, [notebook 3](../notebooks/03_training_sample.ipynb) | Reproduced |
 | Compare a real source with a Sérsic source | [Notebook 5](../notebooks/05_lensing_sersic_vs_real.ipynb) | Redone: one galaxy against its own fit |
-| Match real galaxies to simulated ones by luminosity and size | `matching.py` | Algorithm corrected and tested; **not yet rerun** on a simulated catalog |
+| Match real galaxies to simulated ones by luminosity and size | `matching.py` | Corrected, tested and rerun ([notebook 6](../notebooks/06_skypy_matching.ipynb)): about 50% of simulated galaxies find a match. No K-correction yet |
 | Use real images in the LSST simulator slsim | Separate slsim fork | Not ported |
 | Infer the subhalo mass function | Not here: work led by Alan Huang and Sebastian Wagner-Carena, to whom the thesis supplied the image catalog | **No dark-matter inference result exists in this repository** |
 
