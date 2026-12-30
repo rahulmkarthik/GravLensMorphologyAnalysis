@@ -68,6 +68,23 @@ certain than those of fitted ones. The tolerance was not changed.
 The filter curves not in speclite (HST ACS/WFC F814W, VISTA YJHKs) are SVO Filter Profile Service curves in
 `resources/`, made by `scripts/make_filter.py`.
 
+## Telescope blurring in the real sizes
+
+Cassata's `RHALF` is measured on PSF-convolved HST images; SkyPy's sizes are intrinsic. **The sizes are not
+corrected**, because the simple correction does not hold, and the effect is small for the training galaxies.
+
+- **Quadrature does not work here.** Subtracting the PSF's half-light radius (2.53 pixels, 0.076 arcsec;
+  2.45-2.71 across 300 stamp PSFs) in quadrature is exact for Gaussians (tested), but on Sérsic galaxies
+  convolved with the real ACS PSFs it removes only a third to a half of the inflation. The PSF's wings matter.
+  Mock grid (`psf.py`; n = 0.5-4, q = 0.3-1): at an intrinsic radius of 8 pixels the measured radius is 9-25%
+  too large and still 5-20% after correction; at 20 pixels, 3-6% and 2-5%.
+- **Measured effect** (`psf.blur_factors`, notebook 06): each galaxy's GalSim Sérsic fit, which was fitted with
+  the PSF, is rendered with and without its own PSF image and measured the same way. Training galaxies: median
+  inflation 2.7%, 84th percentile 8.7%, 13% above 10%. Parent catalog (random 2,000): median 8.2%, 41% above 10%.
+  A few factors of 2-5 come from fits with a tiny high-n core, where the factor describes the fit, not the galaxy.
+- **Effect on the matching:** dividing the training sizes by these factors changes the seed-0 match from 62.7% to
+  63.0% and the share of training galaxies used from 77.8% to 77.1%.
+
 ## Things to know
 
 - **slsim's cosmology helper rounds neutrino masses.** `SkyPyPipeline(cosmo=...)` writes the cosmology into
@@ -77,8 +94,6 @@ The filter curves not in speclite (HST ACS/WFC F814W, VISTA YJHKs) are SVO Filte
   cosmology. The test confirms SkyPy's own `physical_size` equals our `RHALFreal` to 1e-8.
 - **K-correction is now the default** (above). With the old `MAGabs`, a simulated galaxy at z = 2 and a real
   one at z = 0.3 were compared in different rest-frame light.
-- **Real sizes include the PSF; SkyPy sizes do not.** Cassata measured `RHALF` on PSF-convolved HST images,
-  so small real galaxies appear slightly larger than their intrinsic size.
 - **The matching ignores redshift**, so pairs are typically far apart in redshift (median |Δz| 2.3 in
   notebook 06). With rest-frame magnitudes this no longer mixes rest-frame bands.
 - **slsim's default population has its own limits.** Its magnitude limit (30) applies to the rest-frame
