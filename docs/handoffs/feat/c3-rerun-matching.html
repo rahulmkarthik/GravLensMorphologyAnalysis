@@ -2,91 +2,111 @@
 <html lang="en"><head><meta charset="utf-8"><title>Handoff: feat/c3-rerun-matching</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem}code,pre{background:#f3f3f3;padding:.1em .3em;border-radius:3px}pre{padding:.6em;overflow:auto}td,th{border:1px solid #ccc;padding:.3em .6em;text-align:left}table{border-collapse:collapse}</style></head><body>
 <h1>Handoff: feat/c3-rerun-matching</h1>
-<p>Milestone C3: rerun the luminosity and size matching (roadmap section 2, first item)</p>
-<p>Branch <code>feat/c3-rerun-matching</code>, from <code>chore/c1-portability-ci</code> (519abbb; PR #1 is merged into main). Draft PR; not merged. No dark-matter result: this measures how well real galaxies cover a simulated population.</p>
+<p>Milestone C3: rerun the luminosity and size matching (roadmap section 2, first item), then make the correct physics the default.</p>
+<p>Branch <code>feat/c3-rerun-matching</code>, from <code>chore/c1-portability-ci</code> (519abbb; PR #1 is merged into main). Draft PR #2; not merged. The commits after <code>b43ce73</code> are local only and not pushed. No dark-matter result: this measures how well real galaxies cover a simulated population.</p>
 
 <h2>Plain-English summary</h2>
+<h3>First pass (pushed, draft PR #2)</h3>
 <ul>
-<li><b>New module</b> <code>src/gravlens_analysis/skypy_catalog.py</b> generates a SkyPy galaxy catalog with upstream slsim's <code>SkyPyPipeline</code> (GitHub commit 70f1a50, pinned in a new optional <code>sims</code> extra; the PyPI release 0.1.1 lacks the SkyPy configuration files). It uses slsim's default configuration (<code>lsst-like_triple_SF.yml</code>), adds an HST ACS/WFC F814W filter so the simulated galaxies have magnitudes in the same band as the real COSMOS stamps, and runs SkyPy in Planck13, the real catalog's cosmology.</li>
-<li><b>Same quantities on both sides.</b> Both sides get <code>MAGabs</code> (apparent magnitude minus distance modulus, i.e. luminosity distance, no K-correction) and <code>RHALFreal</code> (proper half-light radius in Mpc) from the same two functions in <code>catalog.py</code>. A test enters simulated galaxies as if they were real ones and checks that each matches itself.</li>
-<li><b>Upstream slsim bug worked around.</b> <code>SkyPyPipeline(cosmo=...)</code> writes the cosmology into YAML with <code>m_nu</code> rounded to one decimal, so Planck13's 0.06 eV became 0.1 eV (about 0.1% in distances). The module names the astropy realization in the configuration instead, and checks the cosmology, sky area and redshift grid that SkyPy actually used. SkyPy's own <code>physical_size</code> now equals our <code>RHALFreal</code> to 1e-8 (it was off by about 0.08% before).</li>
-<li><b>Matcher.</b> <code>matching.py</code> gains <code>fraction_matched</code> and <code>reuse_counts</code>, and validates inputs (tolerances, masked values, match arrays). The matching rule of <code>match_magnitude_size</code> is unchanged.</li>
-<li><b>Notebook and figures.</b> <code>06_skypy_matching.ipynb</code> and the figures <code>matching_fraction.png</code>, <code>matching_reuse.png</code>, <code>matching_plane.png</code>. <code>docs/matching.md</code> explains install, definitions and caveats. <code>scripts/make_f814w_filter.py</code> rebuilds the filter file from the SVO Filter Profile Service curve HST/ACS_WFC.F814W (effective wavelength 8,129 Å).</li>
-<li><b>Expected counts unchanged:</b> 55,360 matched, 2,140 training, 98 validation. Selection cuts, weighting and asymmetry range untouched. <code>data/interim</code> and <code>data/processed</code> were backed up, and their sha256 checksums are unchanged.</li>
+<li><code>skypy_catalog.py</code> builds a SkyPy galaxy catalog with upstream slsim (pinned commit 70f1a50, optional <code>sims</code> extra). The run is in Planck13, the real catalog's cosmology, and adds an HST ACS/WFC F814W filter. It works around an slsim bug that rounds the neutrino mass (0.06 → 0.1 eV).</li>
+<li><code>matching.py</code> gains <code>fraction_matched</code>, <code>reuse_counts</code> and input validation; notebook 06 shows the fraction matched against magnitude and how often each real galaxy is reused.</li>
 </ul>
+<h3>Second pass: correct physics by default (four commits plus a review-fix commit, local)</h3>
+<ol>
+<li><b>K-corrected matching</b> (<code>kcorrection.py</code>). The default comparison is now <b>rest-frame Bessell B</b> (<code>MB_rest</code>), the band of SkyPy's luminosity function. Simulated side: SkyPy's <code>M</code>, equal to its own <code>absolute_magnitudes</code> to 1e-14 mag. Real side: the kcorrect package fits the same five Blanton &amp; Roweis templates to the COSMOS2020 Farmer photometry (CFHT u, u*, HSC grizy, UltraVISTA YJHKs) at the stamp redshift. No catalog rest-frame magnitudes were on disk (the full COSMOS2020 table stayed on the other PC), so they are computed. 41% of the training galaxies have no usable Farmer photometry (outside the footprint or masks, or failed fits); they get F814W <code>MAGabs</code> plus the median fit-minus-F814W offset in cells of redshift and magnitude. The old comparison stays available as <code>magnitude="MAGabs"</code>.</li>
+<li><b>Telescope blurring</b> (<code>psf.py</code>). The simple correction, subtracting the PSF half-light radius (2.53 px) in quadrature, is exact for Gaussians but fails with the real ACS PSF: at 8 px it leaves 5–20% of the inflation. Sizes are therefore <b>not corrected</b>. The effect is measured per galaxy instead (its GalSim Sérsic fit rendered with and without its own PSF): training median +2.7% (13% of galaxies above 10%), parent median +8.2%. Dividing sizes by these factors changes the seed-0 match by under one percentage point.</li>
+<li><b>Asymmetry weights.</b> The default range is now −0.02 to 1.0 (every finite value), so no training galaxy is dropped (was 40.6%). <code>RANGES_V02</code> and <code>gravlens training --asymmetry-range v0.2</code> keep the old range. New files are in <code>data/processed_asym_extended/</code>; <code>data/processed</code> is untouched (checksums) and readable as <code>training_file(split, "v0.2")</code>. Counts: 2,140 and 98.</li>
+<li><b>Docs.</b> <code>corrections.tex</code> and its PDF (tectonic), <code>thesis.md</code>, <code>matching.md</code>, <code>known_issues.md</code>, <code>data.md</code>, and the roadmap's decision list now carry the new numbers. <code>thesis.pdf</code>, the slides and the speaking notes are unchanged (checksums compared).</li>
+</ol>
+<p>Counts unchanged throughout: 55,360 matched, 2,140 training, 98 validation. No tolerance and no selection cut was changed.</p>
 
-<h2>Results (notebook 06; 0.01 deg², about 14,700 simulated galaxies, z 0 to 5, default tolerances 0.2 mag and 10% in size)</h2>
-<table><tr><th>seed</th><th>simulated</th><th>matched</th><th>training used</th><th>max reuse</th><th>top-1% share</th></tr>
-<tr><td>0</td><td>14688</td><td>50.0%</td><td>51.4%</td><td>147</td><td>20.7%</td></tr>
-<tr><td>1</td><td>14670</td><td>50.4%</td><td>51.6%</td><td>136</td><td>20.7%</td></tr>
-<tr><td>2</td><td>14733</td><td>50.5%</td><td>53.0%</td><td>128</td><td>20.8%</td></tr>
-<tr><td>3</td><td>14818</td><td>50.7%</td><td>52.3%</td><td>139</td><td>19.9%</td></tr></table>
-<ul>
-<li>Inside the training sample's MAGabs range (about -18.3 to -23.3), roughly 85-100% of simulated galaxies find a partner. Fainter than about -17 almost none do, because the training cuts (F814W &lt; 20, z &lt; 1) leave no faint real galaxies.</li>
-<li>Against the full 55,360-galaxy parent catalog, 93.2% match.</li>
-<li>About half the training galaxies are never used, and the 1% most used take about a fifth of all matches.</li>
-<li>Matched pairs are far apart in redshift: median |z_sim - z_real| = 2.45, and 88% differ by more than 1.</li>
-</ul>
+<h2>Results: old and new, four seeds (notebook 06)</h2>
+<p>SkyPy over 0.01 deg² (about 14,700 galaxies, z 0–5), matched to the 2,140 training galaxies at 0.2 mag and 10% in size. "Old" is observed F814W <code>MAGabs</code>; "new" is rest-frame B <code>MB_rest</code>.</p>
+<table>
+<tr><th>Seed</th><th>Matched old</th><th>Matched new</th><th>Training used old</th><th>Training used new</th><th>Max reuse old / new</th><th>Top-1% share old / new</th></tr>
+<tr><td>0</td><td>50.0%</td><td>62.7%</td><td>51.4%</td><td>77.8%</td><td>147 / 105</td><td>20.7% / 14.8%</td></tr>
+<tr><td>1</td><td>50.4%</td><td>63.9%</td><td>51.6%</td><td>78.0%</td><td>136 / 124</td><td>20.7% / 14.7%</td></tr>
+<tr><td>2</td><td>50.5%</td><td>63.2%</td><td>53.0%</td><td>79.4%</td><td>128 / 123</td><td>20.8% / 14.9%</td></tr>
+<tr><td>3</td><td>50.7%</td><td>62.7%</td><td>52.3%</td><td>78.6%</td><td>139 / 104</td><td>19.9% / 14.4%</td></tr>
+</table>
+<p>Inside the training range of rest-frame B (about −17.5 to −22.5), over 90% of simulated galaxies are matched; fainter than about −16 almost none are. Against the full parent catalog, 93.5% are matched. Matched pairs remain far apart in redshift (median |Δz| 2.34).</p>
 
-<h2>Caveats</h2>
-<ul>
-<li>No K-correction on either side, so pairs far apart in redshift compare different rest-frame light.</li>
-<li>Real Cassata <code>RHALF</code> is measured on PSF-convolved images, while SkyPy sizes are intrinsic.</li>
-<li>Cassata radii are assumed to be in 0.03 arcsec pixels.</li>
-<li>slsim's default magnitude limit (30) applies to the rest-frame B band. Its faint red component gets extrapolated early-type sizes (very compact galaxies).</li>
-</ul>
+<h2>Error of the rest-frame magnitudes</h2>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Same-template mock, 3% noise (test)</td><td>bias &lt; 0.02, NMAD &lt; 0.05 mag (SkyPy mock: 0.000 and 0.013)</td></tr>
+<tr><td>Predicted F814W (not fitted) minus stamp F814W, real training galaxies</td><td>median −0.088, NMAD 0.085 mag (mostly MAG_AUTO missing light)</td></tr>
+<tr><td>Fallback, cross-validated on fitted galaxies</td><td>parent: −0.003, NMAD 0.158; training-like: +0.021, NMAD 0.258, 95% within 0.59 mag</td></tr>
+<tr><td>Photometric redshift +0.01(1+z)</td><td>median −0.13, NMAD 0.03 mag</td></tr>
+</table>
+<p>The fallback scatter (0.26 mag) exceeds the 0.2 mag tolerance; its bias can be checked only on fitted galaxies.</p>
+
+<h2>Asymmetry weights (notebook 03)</h2>
+<table>
+<tr><th></th><th>v0.2 (0–0.1)</th><th>Default (−0.02–1.0, 100 bins)</th><th>Same range, old bin width (1,020 bins)</th></tr>
+<tr><td>Zero weight</td><td>40.6%</td><td>0.0%</td><td>0.0%</td></tr>
+<tr><td>Effective N</td><td>953</td><td>907</td><td>1471</td></tr>
+<tr><td>Reweighted mean asymmetry (parent 0.191)</td><td>0.061</td><td>0.170</td><td>0.132</td></tr>
+<tr><td>Parent in bins holding no training galaxy</td><td>—</td><td>5.7%</td><td>21.0%</td></tr>
+</table>
 
 <h2>Verification evidence</h2>
-<table><tr><th>Check</th><th>Result</th></tr>
-<tr><td><code>pytest -rs</code> (macOS, data and slsim present)</td><td>58 passed, 0 skipped (was 37)</td></tr>
-<tr><td>CI</td><td>slsim is not installed in CI, so <code>test_upstream_slsim_catalog_uses_our_cosmology</code> skips (marker <code>slsim</code>)</td></tr>
-<tr><td><code>ruff check .</code> and <code>ruff check src tests</code></td><td>clean</td></tr>
-<tr><td>Notebooks 01-05</td><td>Rerun after the environment change (installing slsim's requirements moved the venv to astropy 8.0.3, numpy 2.3.5): all run, text outputs identical. Three committed figures were re-rendered with pixel differences and were restored, not committed.</td></tr>
-<tr><td>Notebook 06</td><td>Runs top to bottom</td></tr>
-<tr><td>Data checksums</td><td>unchanged</td></tr></table>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td><code>.venv/bin/python -m pytest -rs</code> (data and sims extra present)</td><td>78 passed, 0 skipped. Without the sims extra (CI), the slsim-marked tests skip.</td></tr>
+<tr><td><code>ruff check .</code></td><td>clean</td></tr>
+<tr><td>Notebooks 03 and 06</td><td>rerun top to bottom; seed table identical after the review fixes</td></tr>
+<tr><td><code>data/interim</code>, <code>data/processed</code></td><td>sha256 unchanged</td></tr>
+<tr><td><code>thesis.pdf</code>, slides, speaking notes</td><td>checksums unchanged</td></tr>
+<tr><td><code>corrections.pdf</code></td><td>built with tectonic, no overfull boxes; not inspected visually (no PDF renderer on this machine)</td></tr>
+</table>
 
 <h2>Review log</h2>
 <table><tr><th>Round</th><th>Reviewer</th><th>Outcome</th></tr>
-<tr><td>1</td><td>Gemini Neon (<code>agy_review.sh</code>, Pass 1 + Pass 2)</td><td>0 HIGH, 10 MEDIUM. Fixed: boolean/float match arrays, tolerance validation, masked columns, z &lt;= 0, z_max excluded by slsim's grid, global RNG not restored, PSF and redshift-gap caveats, README row.</td></tr>
-<tr><td>2</td><td>Gemini Neon</td><td>0 HIGH, 11 MEDIUM. Fixed: masks lost on unit columns and match arrays, infinite tolerances, integer bins, float overshoot in the z grid, z_min not checked, slsim population caveats.</td></tr>
-<tr><td>3</td><td>Gemini Neon</td><td><b>Did not run</b>: Gemini quota exhausted (HTTP 429), so <code>review_errors</code> was not empty and this is not a pass. <b>The Neon review of the round-2 fixes is still owed.</b></td></tr>
-<tr><td>3b</td><td>Interim Opus 5.5 review of the round-2 fix diff (Pass 1 + Pass 2)</td><td>0 HIGH, 0 MEDIUM, 3 LOW. Fixed two: off-grid <code>z_max</code> now rejected before SkyPy runs; unitless sizes raise <code>ValueError</code>. Not fixed: a tolerance of <code>True</code> is accepted as 1.</td></tr>
+<tr><td>1</td><td>Gemini Neon (<code>agy_review.sh</code>)</td><td>0 HIGH, 10 MEDIUM, all fixed.</td></tr>
+<tr><td>2</td><td>Gemini Neon</td><td>0 HIGH, 11 MEDIUM, all fixed.</td></tr>
+<tr><td>3</td><td>Gemini Neon</td><td>Did not run: quota exhausted (HTTP 429). Not a pass.</td></tr>
+<tr><td>3b</td><td>Interim Opus 5.5 (round-2 fixes)</td><td>0 HIGH, 0 MEDIUM, 3 LOW; 2 fixed.</td></tr>
+<tr><td>4</td><td>Interim Opus 5.5 (the second-pass commits, b43ce73..6a10661)</td><td>0 HIGH, 1 MEDIUM, 3 LOW. MEDIUM: the docs said "same bins" although each asymmetry bin is now ten times wider and the result depends on it; wording fixed and sensitivity shown, default left to the author. LOW, all fixed: mapped band u* → HSC i; fallback-bias limit stated; real-PSF test widened to 12 PSFs and three n.</td></tr>
 </table>
+<p><b>The Neon review is still owed</b> for everything after round 2. The orchestrator runs it; it was not run in this thread.</p>
 
 <h2>Decisions taken (conservative)</h2>
 <ul>
-<li>slsim is an optional extra, not a core dependency, and CI does not install it.</li>
-<li>Matched against the 2,140 training galaxies (the planned lensing sources), with the parent catalog shown for context.</li>
-<li>RHALF (half-light) used rather than RPETRO, because SkyPy sizes are half-light radii.</li>
-<li>slsim's default population and the matcher's default tolerances used unchanged.</li>
-<li>Roadmap box left unticked for the author.</li>
+<li>Rest-frame band: Bessell B, because SkyPy's <code>M</code> is defined there, which makes the simulated side exact.</li>
+<li>Fallback rather than dropping the 41% of training galaxies without photometry; each galaxy's method is recorded in <code>MB_method</code>.</li>
+<li>IRAC left out of the fit; 5% error floor; 1 arcsec match radius; fitter up to z = 3 (37 parent galaxies above it get no magnitude).</li>
+<li>PSF: sizes not corrected (the simple correction fails); the effect is measured and reported.</li>
+<li>Asymmetry: 100 bins kept (the code default); the bin-width sensitivity is shown.</li>
+<li>Default weighted files moved to a new folder, because <code>data/processed</code> is read-only and must not be overwritten.</li>
 </ul>
 
 <h2>For you to decide</h2>
-<ol>
-<li>Whether unmatched faint simulated galaxies should be dropped, matched against the parent catalog, or handled otherwise in section 3.</li>
-<li>Whether to K-correct, or to restrict matching by redshift.</li>
-<li>Whether slsim should become a CI dependency.</li>
-</ol>
+<ul>
+<li><b>Asymmetry bin count:</b> 100 bins over −0.02–1.0 (default; tracks the parent better, mean 0.170) or the old bin width (1,020 bins; mean 0.132, 21% of the parent in empty bins).</li>
+<li>Whether fallback galaxies (0.26 mag error) should be matched with a wider magnitude tolerance or flagged in section 3.</li>
+<li>The Gini range (0.3–0.7) gives 0.9% of the training galaxies zero weight; not changed.</li>
+<li>Earlier, still open: what to do with unmatched faint simulated galaxies; whether slsim should become a CI dependency.</li>
+</ul>
 
 <h2>Concept reference</h2>
-<dl>
-<dt>Luminosity distance vs angular-diameter distance</dt><dd>Brightness falls off with the luminosity distance; apparent size uses the angular-diameter distance. The two differ by (1+z)^2.</dd>
-<dt>K-correction</dt><dd>An observed band samples bluer rest-frame light at higher redshift, so magnitudes in one band must be corrected to compare galaxies at different z.</dd>
-<dt>Distance modulus</dt><dd>m - M = 5 log10(D_L / 10 pc), the link between apparent magnitude m, absolute magnitude M and luminosity distance D_L.</dd>
-<dt>speclite filter</dt><dd>A tabulated throughput curve, used to integrate a spectrum into an AB magnitude.</dd>
-<dt>Chebyshev (p = inf) nearest neighbour in scaled units</dt><dd>The matcher divides magnitude by its tolerance and log size by log(1.1), so "within 1" means within both tolerances.</dd>
-</dl>
+<ul>
+<li><b>K-correction:</b> at redshift z an observed band sees bluer rest-frame light. M<sub>R</sub> = m<sub>Q</sub> − DM(z) − K<sub>QR</sub>(z) converts an observed magnitude in band Q into a rest-frame magnitude in band R, using a spectrum fitted to the galaxy's photometry.</li>
+<li><b>Template fit:</b> the galaxy's spectrum is a non-negative mix of five fixed spectra, chosen to reproduce its fluxes in eleven bands; rest-frame magnitudes are then read off the mix.</li>
+<li><b>NMAD:</b> 1.4826 × median |x − median x|, a scatter estimate that ignores outliers (equals σ for a Gaussian).</li>
+<li><b>PSF and quadrature:</b> blurring by the telescope adds to a galaxy's apparent size. For Gaussians r<sub>obs</sub>² = r<sub>int</sub>² + r<sub>psf</sub>²; real PSFs have wings, so this undercorrects.</li>
+<li><b>Effective N:</b> (Σw)² / Σw², the number of equally weighted galaxies that carry the same statistical power.</li>
+</ul>
 
 <h2>Manual test command</h2>
-<pre>source .venv/bin/activate &amp;&amp; pip install -e ".[notebooks,dev,sims]" &amp;&amp; pytest -rs &amp;&amp; jupyter nbconvert --to notebook --execute --inplace notebooks/06_skypy_matching.ipynb</pre>
+<pre>source .venv/bin/activate &amp;&amp; pytest -rs &amp;&amp; jupyter nbconvert --to notebook --execute --inplace notebooks/06_skypy_matching.ipynb notebooks/03_training_sample.ipynb</pre>
 
 <h2>Next thread starts here</h2>
 <ul>
 <li><b>Branch:</b> <code>feat/c3-rerun-matching</code></li>
-<li><b>Last commit:</b> <code>f269605</code> (code); the handoff commit follows it</li>
-<li><b>Done:</b> SkyPy catalog generated with upstream slsim and matched by magnitude and size; notebook 06, figures, tests and docs in place; two review rounds with 0 HIGH.</li>
-<li><b>Open:</b> the Neon review of the last fix round is owed (Gemini quota ran out); the author's decisions above; roadmap box unticked.</li>
-<li><b>Gotchas:</b> PyPI slsim lacks the SkyPy configs. Never pass <code>cosmo=</code> to <code>SkyPyPipeline</code> (m_nu rounding). slsim's requirements upgrade astropy to 8. <code>data/</code> is read-only and must be backed up before running pipeline steps. The next milestone (section 2 item 2: real galaxies as slsim sources) is not started.</li>
+<li><b>Last commit:</b> <code>65c71ef</code> (code and docs); the handoff commit follows it. Commits after <code>d023c04</code> are local, not pushed.</li>
+<li><b>Done:</b> slsim SkyPy matching; K-corrected default (rest-frame B); PSF effect measured; asymmetry range extended with v0.2 kept; thesis corrections updated; interim Opus review at 0 HIGH.</li>
+<li><b>Open:</b> the Neon review (orchestrator, after 5:38 PM ET); push and update draft PR #2 after it; the owner's decisions above; roadmap box unticked.</li>
+<li><b>Gotchas:</b> use <code>.venv/bin/python</code>, never <code>uv run</code> (it rewrites the environment). PyPI slsim lacks the SkyPy configs. Never pass <code>cosmo=</code> to SkyPyPipeline. kcorrect's <code>absmag(reconstruct=True)</code> is wrong for mapped bands. <code>data/processed</code> is read-only; the default files are in <code>data/processed_asym_extended/</code>. Tests marked <code>slsim</code> skip without the sims extra.</li>
 </ul>
 </body></html>
