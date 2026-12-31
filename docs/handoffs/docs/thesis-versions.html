@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Handoff: docs/thesis-versions</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem}code,pre{background:#f3f3f3;padding:.1em .3em;border-radius:3px}pre{padding:.6em;overflow:auto}td,th{border:1px solid #ccc;padding:.3em .6em;text-align:left}table{border-collapse:collapse}</style></head><body>
+<h1>Handoff: docs/thesis-versions</h1>
+<p>Branch <code>docs/thesis-versions</code>, from <code>feat/c3-rerun-matching</code> (ef04872). Merge after PR #2. No dark-matter result is claimed.</p>
+<h2>Plain-English summary</h2>
+<ul>
+<li><b><code>docs/thesis/v1</code></b>: the submitted PDF, unchanged, plus a LaTeX source reconstructed from it. The original used the JCAP article style, and so does the reconstruction. Errors are kept.</li>
+<li><b><code>docs/thesis/v2</code></b>: the thesis rewritten with every correction built in, and the list of corrections.</li>
+<li><b><code>docs/thesis/defense</code></b>: slides and notes, moved but not edited.</li>
+<li><b><code>scripts/make_thesis_figures.py</code></b>: makes three new figures and copies the rest from <code>figures/</code>. No code in <code>src/</code> changed.</li>
+</ul>
+<h2>Errors found while rewriting, beyond the earlier corrections</h2>
+<ul>
+<li>In submitted Figures 3 to 7, 15 of 20 galaxies carry the measurements of a different source, including all four in Figure 3.</li>
+<li>The training files use the redshifts shipped with the GalSim images, not COSMOS2020 as the text says.</li>
+<li>Wagner-Carena et al. (2023) did not show that inference is sensitive to source morphology. The thesis said they did.</li>
+<li>COSMOS did not provide thousands of strong lenses.</li>
+<li>One citation pointed to the wrong paper, one reference could not be identified, and six had wrong details.</li>
+</ul>
+<h2>Verification</h2>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>v1 rebuilt against the submitted PDF</td><td>30 of 30 pages; 7,181 of 7,182 words match; line breaks, two page breaks and font cuts differ</td></tr>
+<tr><td>Submitted PDF</td><td>moved with <code>git mv</code>, bytes unchanged</td></tr>
+<tr><td>v2 build</td><td>21 pages, no undefined references or overfull lines</td></tr>
+<tr><td>v2 references</td><td>DOIs checked against Crossref</td></tr>
+<tr><td>Submitted training-file redshifts against GalSim</td><td>identical (largest difference 0.0)</td></tr>
+<tr><td><code>pytest</code>, <code>ruff check src tests scripts</code></td><td>88 passed; clean</td></tr>
+</table>
+<h2>Concept guide</h2>
+<ul>
+<li><b>K-correction</b>: a fixed filter sees a different part of a galaxy's spectrum at each redshift. The K-correction converts to one common band.</li>
+<li><b>Effective sample size</b>: how many equally weighted galaxies would give the same precision as the weighted sample.</li>
+<li><b>Neural posterior estimation</b>: a network trained on simulations to output a probability distribution for the parameters, given an image.</li>
+</ul>
+<h2>Reviews</h2>
+<p>Pass 1: self-check of numbers against the repository. Pass 2 (cross-family): pending.</p>
+<h2>Manual test</h2>
+<pre>cd docs/thesis/v2 && tectonic thesis.tex && open thesis.pdf</pre>
+</body></html>

@@ -8,9 +8,9 @@
 \begin{document}
 \begin{center}{\Large\bfseries Corrections to the thesis}\\[4pt]
 \emph{Source Morphology in Gravitational Lensing and Its Impact on Dark Matter Inference}\\
-PHY 595, Stony Brook University, May 2025\\[4pt] Corrections dated 30 December 2026\end{center}
+PHY 595, Stony Brook University, May 2025\\[4pt] Corrections dated 31 December 2026\end{center}
 
-The submitted thesis (\texttt{thesis.pdf}) is unchanged. This document corrects it. Where the two disagree, use this one. The evidence is in \texttt{docs/thesis.md}, \texttt{docs/known\_issues.md} and the numbered notebooks of this repository.
+The submitted thesis is kept unchanged as \path{docs/thesis/v1/thesis_submitted.pdf}. This document lists what was wrong in it. The rewritten thesis next to this file (\texttt{thesis.pdf}) has every correction built in. Section and figure numbers below refer to the submitted version. The evidence is in \texttt{docs/thesis.md}, \texttt{docs/known\_issues.md} and the numbered notebooks of this repository.
 
 \section*{Summary}
 \begin{itemize}[nosep]
@@ -27,6 +27,8 @@ The submitted thesis (\texttt{thesis.pdf}) is unchanged. This document corrects 
 Where & Thesis says & Correct statement \\
 \midrule
 \endhead
+1.1, 7.1 & Wagner-Carena et al.\ showed that substructure inference is sensitive to assumptions about source morphology. & They did not test this. They use real COSMOS galaxies, note that treating nearby galaxies as typical of distant ones is an assumption, and leave the effect of morphology to future work. \\\addlinespace
+1.1 & Surveys such as COSMOS provide thousands of strong lenses. & Not COSMOS. Forecasts give more than $10^5$ galaxy-scale lenses each for Euclid and LSST (Collett 2015). \\\addlinespace
 Abstract & Results ``demonstrate the significance of realistic source modeling for robust dark matter studies''. & The work builds a catalog and a rendering method. It shows by eye that real sources look different. It does not measure an effect on dark matter inference. \\\addlinespace
 1.3, second bullet & Source morphology affects ``subhalo detectability and substructure mass function recovery''. & Not shown. No such measurement was made in this work; Sections 7.3 and 8.2 leave it to the future. \\\addlinespace
 5.4 & Sensitivity to morphology was assessed; highly asymmetric galaxies may mask or mimic subhalo signals. & That analysis belongs to the collaboration's work and is not reproduced here. The second part is a hypothesis. \\\addlinespace
@@ -41,6 +43,8 @@ Abstract & Results ``demonstrate the significance of realistic source modeling f
 
 \section*{Corrected methods}
 \textbf{Selection (3.3).} The text describes $z<2.5$ and a 1 mag match to simulated galaxies. The 2{,}238 galaxies actually come from four cuts: F814W $<20$, stamps of at least 50 pixels, $z<1$, and flux radius above 10 pixels. The rebuilt set is the same size: 2{,}140 training and 98 validation galaxies.
+
+\textbf{Redshifts (3.1, 3.2).} The text says the redshifts come from COSMOS2020. Those in the training files are the photometric redshifts distributed with the GalSim images, value for value. COSMOS2020 redshifts appear only in the labels of the example figures.
 
 \textbf{Magnitude check (3.2).} Matches differing by more than 1 mag were said to be discarded. The rebuilt catalog keeps and flags them. The cut would remove 6 of 55{,}360 galaxies, none of them selected.
 
@@ -68,13 +72,17 @@ With corrected distances, matching and K-corrections, about 14{,}700 simulated g
 \section*{Figures}
 \begin{itemize}[nosep]
 \item \textbf{Figs.~22--27} (S\'ersic against real source): withdrawn as a like-for-like comparison. The pairs came from the faulty matching, so they may differ in size and brightness as well as shape. Notebook~5 replaces them, comparing one galaxy with its own S\'ersic fit.
-\item \textbf{Figs.~4--7} (extreme galaxies): several examples were failed measurements. \path{figures/morphology_archetypes.png} replaces them.
+\item \textbf{Figs.~3--7} (example galaxies): 15 of the 20 galaxies are labeled with the shape measurements of a different source, usually a neighbor a few arcseconds away. All four galaxies in Fig.~3 are affected. Several of the ``extreme'' values are also failed measurements. The absolute magnitudes in the labels use the wrong distance. Figs.~3 and 4 of the rewritten thesis replace them.
+\item \textbf{Figs.~10--15} (redshift trends): redrawn as one figure. The old asymmetry panels stopped at 0.1.
 \end{itemize}
 
 \section*{Smaller corrections}
 \begin{itemize}[nosep]
 \item Section 2.3 describes Wagner-Carena et al.\ (2023) as using Approximate Bayesian Computation. Section 5.3 is right: the method uses neural posterior estimation with hierarchical inference.
-\item Reference [13] should read ApJ 942, 75 (2023). Reference [3] has a placeholder arXiv number and should not be used until checked.
+\item The text cites ``Saha et al.\ (2024)'' but the number points to Lotz et al.\ (2004). The intended paper is Space Sci.\ Rev.\ 220, 12 (2024).
+\item Wagner-Carena et al.\ is ApJ 942, 75 (2023), ``From images to dark matter''. The ``2022'' entry is the preprint of the same paper.
+\item Alsing et al.\ (2023) has a placeholder arXiv number, could not be identified, and is removed.
+\item Wrong DOIs or details are corrected for Bernardi et al.\ (10.1086/367776), Birrer \& Amara (10.1016/j.dark.2018.11.002), Cassata et al.\ (10.1086/516591), Weaver et al.\ (10.3847/1538-4365/ac3078) and lenstronomy~II (JOSS 6, 62, 3283).
 \item Section 7.1 cites ``Figure ??''. It means Figs.~22--27.
 \end{itemize}
 

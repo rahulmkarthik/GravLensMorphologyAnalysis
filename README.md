@@ -9,7 +9,7 @@ distribution of the parent population. The result is an HDF5 file of images, red
 ready for training lens-modelling networks.
 
 It began as the Master's thesis *Source Morphology in Gravitational Lensing and its Impact on Dark Matter Inference*
-(Stony Brook University, 2025, supervised by Dr. Simon Birrer; [PDF as submitted](docs/thesis/thesis.pdf), [corrections](docs/thesis/corrections.pdf)). [docs/thesis.md](docs/thesis.md) explains the motivation, which
+(Stony Brook University, 2025, supervised by Dr. Simon Birrer; [corrected version](docs/thesis/v2/thesis.pdf), [list of corrections](docs/thesis/v2/corrections.pdf), [as submitted](docs/thesis/v1/thesis_submitted.pdf)). [docs/thesis.md](docs/thesis.md) explains the motivation, which
 thesis results have been re-checked, and what is still open.
 
 ![Parameter distributions before and after reweighting](figures/training_distributions.png)

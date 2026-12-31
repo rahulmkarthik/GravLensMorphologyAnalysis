@@ -6,12 +6,13 @@ Dr. Simon Birrer).
 
 | Document | What it is |
 |---|---|
-| [corrections.pdf](thesis/corrections.pdf) | **Read this first.** Corrected statements, methods and conclusion |
-| [thesis.pdf](thesis/thesis.pdf) | The thesis as submitted, 30 pages, May 2025 |
-| [defense_slides.pptx](thesis/defense_slides.pptx) | Defense slides |
-| [defense_script.docx](thesis/defense_script.docx), [defense_talking_points.docx](thesis/defense_talking_points.docx) | Speaking notes; drafts with placeholders |
+| [v2/thesis.pdf](thesis/v2/thesis.pdf) | **Read this first.** The thesis rewritten with every correction built in, December 2026 |
+| [v2/corrections.pdf](thesis/v2/corrections.pdf) | What was wrong in the submitted version, by section and figure |
+| [v1/thesis_submitted.pdf](thesis/v1/thesis_submitted.pdf) | The thesis as submitted, 30 pages, May 2025 |
+| [defense_slides.pptx](thesis/defense/defense_slides.pptx) | Defense slides |
+| [defense_script.docx](thesis/defense/defense_script.docx), [defense_talking_points.docx](thesis/defense/defense_talking_points.docx) | Speaking notes; drafts with placeholders |
 
-The thesis, slides and speaking notes are unedited and predate the fixes in version 0.2. Where they disagree with the corrections, this page or
+The submitted thesis, slides and speaking notes are unedited and predate the fixes in version 0.2. Where they disagree with version 2, this page or
 [known_issues.md](known_issues.md), trust the latter. Do not quote numbers from the speaking notes: several, such as a 20% bias in the
 subhalo mass function, have no supporting calculation in this repository.
 
@@ -55,14 +56,15 @@ Every old weighted catalog had images paired with the wrong labels, so any netwo
   paltas cuts: F814W < 20, stamps of at least 50 pixels, z < 1 and flux radius above 10 pixels.
 * **1 mag matching cut.** Section 3.2 rejects matches differing by more than 1 mag. The rebuilt catalog keeps them and records `MAG_DIFF`;
   the cut would remove 6 of 55,360 galaxies, none of them selected.
+* **Redshifts.** Chapter 3 credits COSMOS2020. The training files hold the photometric redshifts shipped with the GalSim images.
 * **M20.** The thesis gives the correct definition, but the old code did not implement it.
 
 ## Figures not carried over
 
 * **Sérsic against real source, made with slsim.** The pairs came from a matching step that could pair galaxies of very different size
   and luminosity, so the visible difference is not only morphology. See [known_issues.md](known_issues.md).
-* **Galaxies at the extremes of each parameter.** Several were failed catalog measurements. `figures/morphology_archetypes.png`
-  replaces them.
+* **Example galaxies (Figs. 3-7).** 15 of the 20 carry the measurements of a different source, and several extremes were failed
+  catalog measurements. Figures 3 and 4 of version 2 replace them.
 
 ## Key references
 
