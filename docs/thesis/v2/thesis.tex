@@ -153,9 +153,9 @@ Morphology parameters reduce an image to a few numbers. This section defines the
 \subsection{Gini Coefficient}
 The Gini coefficient measures how unevenly the light of a galaxy is distributed among its pixels \cite{abraham2003,lotz2004}:
 \begin{equation}
-G = \frac{1}{|\bar{X}|\,n(n-1)}\sum_{i=1}^{n} (2i-n-1)\,|X_i| ,
+G = \frac{1}{\overline{|X|}\,n(n-1)}\sum_{i=1}^{n} (2i-n-1)\,|X_i| ,
 \end{equation}
-where $n$ is the number of pixels, the fluxes $|X_i|$ are sorted in increasing order and $\bar X$ is their mean. $G=0$ if every pixel is equally bright and $G=1$ if one pixel holds all the light.
+where $n$ is the number of pixels, the fluxes $|X_i|$ are sorted in increasing order and $\overline{|X|}$ is their mean. $G=0$ if every pixel is equally bright and $G=1$ if one pixel holds all the light.
 
 \subsection{$M_{20}$ Moment of Light}
 $M_{20}$ measures how far the brightest regions lie from the center \cite{lotz2004}. With $f_i$ the flux of pixel $i$ and $(x_c,y_c)$ the center of the galaxy,
@@ -229,7 +229,7 @@ Half-light radius & $0.39$ & $-0.16$ & $-0.06$ & $-0.01$ \\
 Galaxies & 55,202 & 10,969 & 15,559 & 12,222 \\
 \bottomrule
 \end{tabular}
-\caption{Rank correlation of each parameter with photometric redshift, for all galaxies and at fixed rest-frame $B$ luminosity. The half-light radius is in physical units.}
+\caption{Rank correlation of each parameter with photometric redshift, for all galaxies and at fixed rest-frame $B$ luminosity. The half-light radius is in physical units. Galaxies with physically impossible values or no rest-frame magnitude are left out.}
 \label{tab:trends}
 \end{table}
 
