@@ -31,5 +31,5 @@ Work in this order. Each item says when it is done. Read [thesis.md](thesis.md) 
 
 - Which parameter to weight by, or whether to replace the one-dimensional weights with a joint scheme. Gini, M20 and concentration are
   strongly correlated, so multiplying their weights would over-correct.
-- Whether to extend the asymmetry range beyond 0.1, which now gives 41% of the sample zero weight.
+- ~~Whether to extend the asymmetry range beyond 0.1.~~ Done: the default range is now -0.02 to 1.0; the 0.1 range stays available as `weighting.RANGES_V02`.
 - Whether the galaxies' own HST noise and PSF need removing before lensing. They are lensed along with the galaxy at present.
