@@ -8,9 +8,9 @@
 \begin{document}
 \begin{center}{\Large\bfseries Corrections to the thesis}\\[4pt]
 \emph{Source Morphology in Gravitational Lensing and Its Impact on Dark Matter Inference}\\
-PHY 595, Stony Brook University, May 2025\\[4pt] Corrections dated 30 December 2026\end{center}
+PHY 595, Stony Brook University, May 2025\\[4pt] Corrections dated 31 December 2026\end{center}
 
-The submitted thesis (\texttt{thesis.pdf}) is unchanged. This document corrects it. Where the two disagree, use this one. The evidence is in \texttt{docs/thesis.md}, \texttt{docs/known\_issues.md} and the numbered notebooks of this repository.
+The submitted thesis is kept unchanged as \path{docs/thesis/v1/thesis_submitted.pdf}. This document lists what was wrong in it. The rewritten thesis next to this file (\texttt{thesis.pdf}) has every correction built in. Section and figure numbers below refer to the submitted version. The evidence is in \texttt{docs/thesis.md}, \texttt{docs/known\_issues.md} and the numbered notebooks of this repository.
 
 \section*{Summary}
 \begin{itemize}[nosep]
@@ -27,26 +27,29 @@ The submitted thesis (\texttt{thesis.pdf}) is unchanged. This document corrects 
 Where & Thesis says & Correct statement \\
 \midrule
 \endhead
+1.1, 7.4 & Wagner-Carena et al.\ showed that substructure inference is sensitive to assumptions about source morphology. & They did not test this. They use real COSMOS galaxies, note that treating nearby galaxies as typical of distant ones is an assumption, and leave the effect of morphology to future work. \\\addlinespace
+1.1 & Surveys such as COSMOS provide thousands of strong lenses. & Not COSMOS. Forecasts give more than $10^5$ galaxy-scale lenses each for Euclid and LSST (Collett 2015). \\\addlinespace
 Abstract & Results ``demonstrate the significance of realistic source modeling for robust dark matter studies''. & The work builds a catalog and a rendering method. It shows by eye that real sources look different. It does not measure an effect on dark matter inference. \\\addlinespace
 1.3, second bullet & Source morphology affects ``subhalo detectability and substructure mass function recovery''. & Not shown. No such measurement was made in this work; Sections 7.3 and 8.2 leave it to the future. \\\addlinespace
 5.4 & Sensitivity to morphology was assessed; highly asymmetric galaxies may mask or mimic subhalo signals. & That analysis belongs to the collaboration's work and is not reproduced here. The second part is a hypothesis. \\\addlinespace
-7.4, 8.1 & Morphology ``is not a negligible detail''; real sources are ``likely essential for unbiased dark matter constraints''. & A reasonable hypothesis, not a result. A test with matched sets of simulated lenses is still needed. \\\addlinespace
-4.6, Fig.~11 & Axial ratios spread out with redshift, with more elongated galaxies. & Contradicted. The share below 0.4 falls from 17\% at $z<1$ to 8\% at $1<z<2$, and also falls at fixed magnitude. \\\addlinespace
-4.6, Figs.~12, 13 & Concentration and Gini decline with redshift, showing evolution. & Mostly a selection effect. Rank correlations with redshift are $-0.07$ and $-0.16$, and $+0.02$ and $-0.03$ at fixed apparent magnitude. \\\addlinespace
-4.6, Figs.~10, 15 & Asymmetry and M20 rise with redshift because of mergers and star formation. & The trends survive at fixed magnitude (0.26 and 0.10), but image noise and bluer rest-frame light push the same way, so the cause is not established. \\\addlinespace
-4.6, Fig.~14 & Galaxies become smaller with redshift, in line with hierarchical growth. & Angular size falls weakly. Physical size rises in this sample, because only large, luminous galaxies are bright enough to be seen far away. The figure is not evidence of growth. \\\addlinespace
-5.5 & The final sample spans a representative range of morphologies. & Only after weighting, and not fully. Almost no selected galaxy has Gini below 0.4, and weights cannot restore what is missing. \\
+8.1 & Morphology ``is not a negligible detail''; real sources are ``likely essential for unbiased dark matter constraints''. & A reasonable hypothesis, not a result. A test with matched sets of simulated lenses is still needed. \\\addlinespace
+4.6, Fig.~11 & Axial ratios spread out with redshift, with more elongated galaxies. & Not supported. The share below 0.4 falls from 17\% at $z<1$ to 8\% at $1<z<2$, but only because distant galaxies in the sample are luminous, and those are rounder. At fixed luminosity it is flat, apart from a small rise (3\% to 5\%) among the most luminous. \\\addlinespace
+4.6, Figs.~10, 12, 13, 15 & Concentration and Gini fall, and asymmetry and M20 rise, with redshift, showing evolution through mergers and star formation. & The trends hold at fixed rest-frame luminosity (table~1 of the rewritten thesis), and all but asymmetry are stronger there. The cause is not established: lower resolution, image noise and bluer rest-frame light push the same way. \\\addlinespace
+4.6, Fig.~14 & Galaxies become smaller in angular size with redshift, in line with hierarchical growth. & The figure plots physical size, not angular size, and it rises from the first redshift bin to the second. It does so because only large, luminous galaxies are bright enough to be seen far away. At fixed luminosity it falls, clearly only for the most luminous galaxies. The figure is not evidence of growth. \\\addlinespace
+1.3, 5.5, Fig.~18 & The selected galaxies cover a representative range of morphologies, in 5.5 ``after reweighting corrections are applied''. & Not fully, even after weighting. The green contours in Fig.~18, which the text calls the final sample, show all matched galaxies, not the selected ones. Almost no selected galaxy has Gini below 0.4, and weights cannot restore what is missing. \\
 \bottomrule
 \end{xltabular}
 
 \section*{Corrected methods}
 \textbf{Selection (3.3).} The text describes $z<2.5$ and a 1 mag match to simulated galaxies. The 2{,}238 galaxies actually come from four cuts: F814W $<20$, stamps of at least 50 pixels, $z<1$, and flux radius above 10 pixels. The rebuilt set is the same size: 2{,}140 training and 98 validation galaxies.
 
+\textbf{Redshifts (3.1, 3.2).} The text says the redshifts come from COSMOS2020. Those in the training files are the photometric redshifts distributed with the GalSim images, value for value. COSMOS2020 redshifts appear in the labels of the example figures (Figs.~3--7) and in the corner plot (Fig.~18).
+
 \textbf{Magnitude check (3.2).} Matches differing by more than 1 mag were said to be discarded. The rebuilt catalog keeps and flags them. The cut would remove 6 of 55{,}360 galaxies, none of them selected.
 
 \textbf{Absolute magnitudes (6.3).} They were computed from the angular-diameter distance. The correct relation uses the luminosity distance,
-\[ M = m - 5\log_{10}\!\left(D_L/10\,\mathrm{pc}\right),\qquad D_L=(1+z)^2 D_A , \]
-so the old values were too faint by $10\log_{10}(1+z)$: 1.8 mag at $z=0.5$ and 3.0 mag at $z=1$.
+\[ M = m - 5\log_{10}\!\left(D_L/10\,\mathrm{pc}\right) - K,\qquad D_L=(1+z)^2 D_A , \]
+where $K$ converts the observed band to a rest-frame band (the thesis had none). From the distance alone, the old values were too faint by $10\log_{10}(1+z)$: 1.8 mag at $z=0.5$ and 3.0 mag at $z=1$.
 
 \textbf{Matching (6.3).} Each catalog was scaled by its own range before the nearest galaxy was found, so ``nearest'' pairs could be far apart. In a mock test the typical error was 3 mag in brightness and a factor of about 6 in size. Both catalogs now share one scale, with limits of 0.2 mag and 10\% in size. Real and simulated galaxies use the same cosmology and distance definition, and are now compared in the same rest-frame band (Bessell $B$): the simulated galaxies' own absolute magnitudes, and for the real galaxies a fit of the same spectral templates to their COSMOS2020 photometry from $u$ to $K_s$.
 
@@ -55,6 +58,8 @@ so the old values were too faint by $10\log_{10}(1+z)$: 1.8 mag at $z=0.5$ and 3
 \textbf{Asymmetry weights (Chapter 5).} The histogram range for asymmetry stopped at 0.1, so 41\% of the training galaxies got zero asymmetry weight, and the reweighted sample had a mean asymmetry of 0.061 against 0.191 for the parent population. The range now covers every galaxy ($-0.02$ to 1.0), with the same number of bins (100, so each is about ten times wider) and the same cap rule: no galaxy gets zero weight, the reweighted mean is 0.170, and the effective sample size changes from 953 to 907. The result depends on the bin width: with bins of the old width the reweighted mean is 0.132, and 21\% of the parent population falls in bins that hold no training galaxy (5.7\% with 100 bins). The other parameters' weights are unchanged.
 
 \textbf{Images and labels (5.2).} Images were stored in alphabetical key order while weights and redshifts were in catalog order, so nearly every galaxy in the old weighted files carried another galaxy's labels. The old validation file also held 24 arbitrary galaxies instead of the intended 98.
+
+\textbf{SLSIM changes (Chapter 6, Appendix A).} The modified SLSIM classes described in the thesis are not part of this repository and were not carried over. The current public SLSIM accepts image sources itself.
 
 \section*{The matching, redone (replaces Figs.~19--21)}
 With corrected distances, matching and K-corrections, about 14{,}700 simulated galaxies (SkyPy, 0.01\,deg$^2$, $0<z<5$, four random seeds) were matched to the 2{,}140 training galaxies in rest-frame $B$ absolute magnitude and half-light radius:
@@ -67,14 +72,19 @@ With corrected distances, matching and K-corrections, about 14{,}700 simulated g
 
 \section*{Figures}
 \begin{itemize}[nosep]
-\item \textbf{Figs.~22--27} (S\'ersic against real source): withdrawn as a like-for-like comparison. The pairs came from the faulty matching, so they may differ in size and brightness as well as shape. Notebook~5 replaces them, comparing one galaxy with its own S\'ersic fit.
-\item \textbf{Figs.~4--7} (extreme galaxies): several examples were failed measurements. \path{figures/morphology_archetypes.png} replaces them.
+\item \textbf{Figs.~22--27} (S\'ersic against real source): withdrawn as a like-for-like comparison. The pairs came from the faulty matching, so they may differ in size and brightness as well as shape. Notebook~5 replaces them, comparing one galaxy with its own S\'ersic fit. It uses lenstronomy directly, without SLSIM.
+\item \textbf{Figs.~3--7} (example galaxies): 15 of the 20 galaxies are labeled with the shape measurements of a different source, usually a neighbor a few arcseconds away. All four galaxies in Fig.~3 are affected. Several of the ``extreme'' values are also failed measurements. The absolute magnitudes in the labels use the wrong distance. Figs.~3 and 4 of the rewritten thesis replace them.
+\item \textbf{Figs.~10--15} (redshift trends): redrawn as one figure. The old asymmetry panels stopped at 0.1.
 \end{itemize}
 
 \section*{Smaller corrections}
 \begin{itemize}[nosep]
 \item Section 2.3 describes Wagner-Carena et al.\ (2023) as using Approximate Bayesian Computation. Section 5.3 is right: the method uses neural posterior estimation with hierarchical inference.
-\item Reference [13] should read ApJ 942, 75 (2023). Reference [3] has a placeholder arXiv number and should not be used until checked.
+\item The text cites ``Saha et al.\ (2024)'' but the number points to Lotz et al.\ (2004). The intended paper is Space Sci.\ Rev.\ 220, 12 (2024).
+\item Wagner-Carena et al.\ is ApJ 942, 75 (2023), ``From images to dark matter''. The ``2022'' cited in Sections 1.1 and 2.5 is the preprint of the same paper.
+\item Alsing et al.\ (2023) has a placeholder arXiv number, could not be identified, and is removed.
+\item Wrong DOIs or details are corrected for Birrer \& Amara (10.1016/j.dark.2018.11.002), Cassata et al.\ (10.1086/516591), Weaver et al.\ (10.3847/1538-4365/ac3078) and lenstronomy~II (JOSS 6, 62, 3283). Bernardi et al.\ also had a wrong DOI (correct: 10.1086/367776); the rewritten thesis does not cite it, Shibuya et al.\ or Meneghetti et al.
+\item Section 4.1: the Gini formula should divide by the mean of the absolute pixel values, $\overline{|X|}$, not by the absolute value of the mean, $|\bar X|$.
 \item Section 7.1 cites ``Figure ??''. It means Figs.~22--27.
 \end{itemize}
 

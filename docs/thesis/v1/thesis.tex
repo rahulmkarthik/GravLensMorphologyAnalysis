@@ -1,0 +1,583 @@
+% Reconstructed from thesis_submitted.pdf in December 2026; the original source is lost.
+% The wording is unchanged, including its errors. For the corrected thesis see ../v2.
+\documentclass[a4paper,11pt]{article}
+\usepackage{jcappub}
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage[utf8]{inputenc}
+\graphicspath{{figures/}}
+
+\makeatletter\gdef\@fpheader{Stony Brook University\\PHY 595: Master's Thesis}\makeatother
+\title{Source Morphology in Gravitational Lensing and Its Impact on Dark Matter Inference}
+\author{Rahul Karthik}
+\affiliation{Stony Brook University, Stony Brook, NY, U.S.A}
+\emailAdd{rahul.karthik@stonybrook.edu}
+
+\abstract{Strong gravitational lensing is a powerful probe of dark matter structure, but accurate inference depends critically on the morphology of background source galaxies. In this work, we investigate the impact of source morphology on lens detection and substructure inference by constructing a matched morphological catalog based on real galaxy images from the COSMOS field. We match galaxy properties such as half-light radius, Petrosian radius, Gini coefficient, M20, and axial ratio to a photometric redshift catalog to produce a high-fidelity source sample. Additionally, we extend the SLSIM strong lensing simulation pipeline by incorporating real galaxy images mapped to simulated source properties, enabling a more realistic lensed source population. Our results highlight the morphological diversity of real galaxies compared to idealized models and demonstrate the significance of realistic source modeling for robust dark matter studies.}
+
+\begin{document}
+\maketitle
+\flushbottom
+
+\section{Chapter 1: Introduction}
+\subsection{Motivation}
+Gravitational lensing, predicted by Einstein's theory of General Relativity, has emerged as a critical tool in observational cosmology. It enables the direct study of mass distributions through the bending and magnification of light, independent of the luminous properties of intervening structures. Lensing has found diverse applications, ranging from mapping large-scale structures, measuring the Hubble constant through time-delay cosmography, to magnifying distant galaxies beyond observational reach \cite{meneghetti2020}.
+
+In particular, strong gravitational lensing---where multiple images of a single source are produced---provides a sensitive probe of mass distributions on galactic and sub-galactic scales. Recent advances have shown that distortions in the surface brightness of lensed images can reveal perturbations from small-scale dark matter substructures, offering a rare window into testing predictions of the cold dark matter (CDM) model.
+
+Wagner-Carena et al. (2022, 2023) \cite{wagnercarena2023} have demonstrated that simulation-based inference methods, which use strong lensing observables to constrain the subhalo mass function, are particularly sensitive to the assumptions made about the background source morphology. However, many existing simulations adopt overly simplistic source models, typically Sersic profiles, which fail to capture the diversity and complexity of real galaxies.
+
+Given the discovery of thousands of strong lenses by surveys like COSMOS and the upcoming LSST and Euclid missions, it is crucial to ensure that lens modeling pipelines correctly incorporate source morphology effects to avoid biases in dark matter inference.
+
+Large-scale morphological classification projects, such as Galaxy Zoo \cite{lintott2008}, have highlighted the enormous variety in galaxy structure---even among similarly bright or sized systems---and revealed that visual morphology often contains features not captured by standard analytic model
+
+\subsection{Focus}
+This thesis focuses on understanding the impact of intrinsic source morphology on strong gravitational lensing simulations, particularly in the context of dark matter substructure inference. As highlighted by Saha, Sluse, Wagner, and Williams (2024) \cite{lotz2004}, accurate lens modeling demands attention to the properties of both the lens and the source. Departures from idealized source models can significantly affect image configurations, magnifications, and time delays, thereby influencing the inferred mass models.
+
+The project undertakes two primary efforts. First, a morphological catalog \cite{cassata2007} of real galaxies from the COSMOS field is constructed, leveraging structural parameters such as half-light radius, Petrosian radius, Gini coefficient, M20, and axial ratio. These features are known to correlate with galaxy morphology and are relevant for how sources interact with the lensing potential. The goal is to produce a realistic, statistically representative sample of background sources that encapsulates the diversity found in actual observations.
+
+Second, the constructed catalog is integrated into the SLSIM strong lensing simulation package \cite{slsim}. Real galaxy images are assigned to simulated sources by matching their physical sizes and magnitudes, replacing analytic Sersic profiles with interpolated real images. This approach, following the philosophy outlined in Wagner-Carena et al. (2023), moves toward population-level source realism necessary for precision dark matter studies.
+
+Through these methods, the project seeks to quantify how source morphology alters key lensing observables and affects the robustness of hierarchical inference pipelines, such as those used in subhalo mass function studies.
+
+\subsection{Contribution}
+The contributions of this thesis are as follows:
+\begin{itemize}
+\item \textbf{Morphological Catalog Construction:} Using COSMOS imaging and the Cassata et al. (2007) morphological catalog, a sample of 2200 galaxies was selected and matched with photometric redshifts. Key structural parameters were extracted to ensure a representative range of morphologies.
+\item \textbf{Analysis of Morphology Effects:} Following the method of Wagner-Carena et al. (2023), simulations with realistic sources were compared to those with analytic sources. The results showed that source morphology introduces nontrivial variations in lensed image features, affecting subhalo detectability and substructure mass function recovery.
+\item \textbf{Extension of the SLSIM Framework:} The SLSIM simulation pipeline was modified to accept real galaxy images as inputs, interpolated to match SkyPy-generated source properties. This allowed the simulation of realistic lensed images that incorporate the complex structures present in observed galaxies.
+\end{itemize}
+This study, therefore, addresses a crucial systematic in strong lensing-based dark matter studies and contributes to the effort of making simulation-based inference pipelines more robust to source-related uncertainties.
+
+\section{Chapter 2: Background and Literature Review}
+\subsection{Basics of Gravitational Lensing}
+Gravitational lensing, a direct consequence of Einstein's General Relativity, occurs when the gravitational field of a massive object bends the path of light from a background source. The observable consequences include multiple images, magnification, distortions, and time delays. In the strong lensing regime, the deflection is large enough to produce easily resolvable multiple images or complete Einstein rings \cite{meneghetti2020}.
+
+A critical feature of lensing is that it depends solely on the total mass distribution along the line of sight---both luminous and dark---without relying on dynamical or emission-based tracers. Thus, gravitational lensing provides a clean, non-dynamical probe of matter in the universe. Strong lensing has been used extensively for applications such as measuring the Hubble constant through time-delay cosmography, mapping mass distributions in galaxy clusters, and magnifying high-redshift galaxies.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{lens_geometry.png}
+\caption{Illustration of source, lens and image planes and their corresponding angles}
+\label{fig:geometry}
+\end{figure}
+
+The fundamental theory involves the lens equation, lensing potential, and derived quantities like magnification and shear. These quantities can be computed under the thin lens approximation, appropriate when the lens mass is localized compared to the distance between source and observer.
+
+\subsection{Strong Lensing as a probe for Dark Matter}
+Among its many applications, strong lensing is particularly valuable for studying dark matter on small, sub-galactic scales. The Cold Dark Matter (CDM) model predicts the existence of numerous low-mass subhalos that are largely invisible by standard emission-based observations.
+
+Perturbations in lensed arcs and Einstein rings can reveal the presence of these subhalos, manifesting as localized distortions in otherwise smooth lensing features. Techniques for detecting and characterizing subhalos through lensing have improved substantially in recent years, providing some of the most stringent tests of small-scale dark matter predictions.
+
+The statistical detection of substructures requires not only high-resolution imaging but also precise modeling of the lens mass distribution and source surface brightness structure.
+
+\subsection{Simulation-Based Inference Pipelines}
+Given the complexity of the lensing signals, there has been a shift toward simulation-based inference frameworks. Wagner-Carena et al. (2023) introduced hierarchical Bayesian methods that use forward simulations and Approximate Bayesian Computation (ABC) to infer the subhalo mass function.
+
+In such frameworks, simulations must be as realistic as possible to avoid biases. Critical elements include accurate models for the lens mass, source structure, observational noise, and instrumental effects.
+
+Central to this effort are strong lensing simulation tools such as SLSIM and Lenstronomy, both developed by Simon Birrer et al. (https://github.com/LSST-strong-lensing/slsim). SLSIM (Strong Lensing SIMulation) is designed to produce large samples of strong lensing systems with controlled populations of lenses and sources, incorporating realistic astrophysical and observational effects. Lenstronomy \cite{lenstronomy}\cite{lenstronomy2}, likewise, offers a flexible and modular framework for modeling strong lensing observables and for reconstructing lens mass profiles and source light distributions (https://github.com/lenstronomy/lenstronomy).
+
+Both these tools have become foundational in simulation-based inference pipelines, providing the necessary flexibility and realism for next-generation lensing analyses.
+
+\subsection{Importance of Source Morphology}
+The intrinsic morphology of background sources introduces an important systematic in strong lensing studies. As emphasized by Saha, Sluse, Wagner, and Williams (2024), the detailed light distribution of the source affects how lensing perturbations manifest in observed images.
+
+If simulations assume overly smooth, analytic sources (e.g., simple Sersic profiles), they may underestimate the impact of complex source structures on the detectability of subhalos. This mismatch can lead to biased inferences about the subhalo mass function and the nature of dark matter.
+
+Real galaxies often exhibit asymmetries, clumpiness, and multiple components, which can either mask or mimic lensing signatures. Therefore, realistic source modeling is essential for unbiased substructure studies.
+
+\subsection{Realistic Source Modeling}
+Efforts to improve the realism of source modeling have focused on using real galaxy images and parameterizing structural features with measurable quantities. Parameters such as the Gini coefficient, M20, Petrosian radius, concentration, and asymmetry have been widely used to capture different aspects of galaxy morphology.
+\begin{itemize}
+\item Gini coefficient quantifies the inequality in light distribution.
+\item M20 measures the concentration of bright regions.
+\item Concentration captures the steepness of the light profile.
+\item Asymmetry assesses departures from rotational symmetry.
+\end{itemize}
+
+Incorporating real galaxy morphologies into simulations, as advocated by Wagner-Carena et al. (2022) and Saha et al. (2024), represents a crucial step toward making strong lensing a precision tool for dark matter studies.
+
+This thesis follows this approach, creating a matched morphological catalog from COSMOS field galaxies and integrating it into SLSIM to simulate realistic lensed systems, thereby addressing a key systematic in subhalo inference pipelines.
+
+\section{Chapter 3: Data and Catalog Construction}
+\subsection{COSMOS Field}
+The COSMOS (Cosmic Evolution Survey) field provides a uniquely deep and wide dataset ideal for constructing high-fidelity catalogs of galaxy morphology and redshift. Covering 2 deg\texttwosuperior{} on the sky with extensive multi-wavelength photometry, HST imaging, and spectroscopic follow-up, COSMOS has become a gold standard for extragalactic and cosmological studies. The F814W filter imaging with Hubble's ACS camera offers high-resolution views critical for morphological characterization.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{sky_coverage.png}
+\caption{Sky coverage of the COSMOS field in Right Ascension (RA) and Declination (DEC). The left panel shows the footprint of the Cassata morphology catalog, while the right panel shows the coverage of the COSMOS23.5 GalSim-compatible subset. Both datasets span the full 2 deg\texttwosuperior{} COSMOS field with slight tiling differences due to catalog-specific selections and image cutout availability.}
+\label{fig:coverage}
+\end{figure}
+
+Three key components underlie the catalog constructed in this work:
+\begin{itemize}
+\item \textbf{The COSMOS Cassata Morphological Catalog:} This table provides non-parametric morphological indicators such as Gini, M20, concentration, asymmetry, and Petrosian radius as well as their astronomical coordinates for ~230,000 galaxies, estimated through automatic classification techniques.
+\item \textbf{The COSMOS2020 Catalog:} The latest release includes photometric redshifts, rest-frame magnitudes, and physical parameters for over 1.7 million sources across the field.
+\item \textbf{The COSMOS23.5 GalSim Image Dataset:} This subset of COSMOS contains real HST galaxy cutouts and associated parameters (e.g., Sersic fits, bulge-disk decompositions, and magnitudes), pre-processed and made compatible with GalSim simulations via the RealGalaxyCatalog interface
+\end{itemize}
+
+\subsection{Cross-matching and Astrometric Alignment}
+To leverage both morphological detail and photometric redshifts, an astrometric merge of the Cassata morphology table, COSMOS2020 photometric catalog, and the down-selected COSMOS23.5 GalSim Image Dataset was performed. Given slight coordinate system discrepancies across COSMOS releases, positional cross-matching was carried out with a tolerance of 1 arcsecond, using the RA and Dec columns. This approach follows the procedure outlined in the Cassata et al. (2007) pilot sample construction, where multi-catalog merging was necessary to compare morphology and environment. As an additional measure, the magnitude columns were compared and matches that did not fall within a 1 mag apparent magnitude difference were discarded. Post-merging, each object in the combined catalog has:
+\begin{itemize}
+\item Morphological parameters (Gini, $M_{20}$, Concentration, Asymmetry, Petrosian radius)
+\item Astronomical coordinates (COSMOS2020 data was retained)
+\item F814W magnitude
+\item Photometric redshift and quality flags
+\item Structural fits (from COSMOS23.5, where available)
+\end{itemize}
+
+\subsection{Filtering the Catalog for Simulation Use}
+The full cross-matched catalog was then filtered to create a high-quality source pool suitable for simulation. The goal was to retain realistic but well-behaved galaxies that could serve as background sources in strong lensing simulations. The following steps were implemented (code details in the accompanying notebook):
+\begin{itemize}
+\item \textbf{Magnitude cut:} Only galaxies within 1 apparent magnitude of the SkyPy-simulated galaxy (in F814W) were retained, ensuring visual similarity for interpolation.
+\item \textbf{Size constraint:} Galaxies with half-light radii smaller than the minimum resolvable threshold (determined from pixel scale and selection cuts from [Wagner-Carena et al.]) were excluded.
+\item \textbf{Morphology data availability:} Objects with missing or unreliable morphology parameters were dropped.
+\item \textbf{Redshift check:} A soft cut on photometric redshifts was applied (e.g., $z < 2.5$) to ensure redshift reliability and morphological appropriateness.
+\end{itemize}
+
+After filtering, \textbf{2200} galaxies remained --- consistent with prior morphological subsamples in COSMOS (e.g., Cassata et al.'s z~0.7 analysis).
+
+\subsection{Illustrative Examples from the Matched Catalog}
+To give a more tangible view of the catalog contents, we present several bright galaxies from the final down-selected COSMOS sample. These objects were selected to span a range of morphological types while remaining within the brightest percentile of the catalog (e.g., F814W $< 20.5$). Each cutout is accompanied by key morphological parameters used throughout this work.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{sample_galaxies.png}
+\caption{Sample COSMOS galaxies from the bright end of the catalog. Each stamp is $5 \times 5$. Labels show key morphological parameters: half-light radius ($R_{1/2}$), asymmetry (A), Gini coefficient (G), $M_{20}$, and concentration (C).}
+\label{fig:samples}
+\end{figure}
+
+The examples in Figure~\ref{fig:samples} highlight the morphological diversity of galaxies, even within a limited brightness range. Despite similar magnitudes, differences in asymmetry, Gini, and $M_{20}$ indicate significant variation in structure---ranging from smooth elliptical-like profiles to irregular or disk-dominated systems.
+
+These examples illustrate the need for careful morphological representation in source modeling: two galaxies with the same brightness can yield very different lensed arc morphologies due to underlying structural variation. This motivates the more realistic simulation pipeline developed in Chapters 5 and 6.
+
+\section{Chapter 4: Visualizing Galaxy Morphology}
+Quantitative morphology parameters such as Gini, $M_{20}$, Asymmetry, and Concentration are widely used to classify galaxy structures in a low-dimensional form. However, their interpretation is often not intuitive without visual examples. In this chapter, we present galaxy images from the top and bottom percentiles for each of these parameters in our COSMOS-based catalog. These visualizations help clarify how each parameter reflects the structural complexity, symmetry, and concentration of galaxy light profiles.
+
+The galaxies shown below are real HST F814W cutouts from the COSMOS23.5 image set. For each parameter, we selected galaxies in the upper and lower 5th percentiles, filtered to exclude artifacts and masked regions. Images are shown left-to-right in increasing parameter value within each percentile group.
+
+\subsection{Gini Coefficient}
+The Gini coefficient measures the inequality in the flux distribution among the pixels of a galaxy image. It is defined as:
+\begin{equation}
+\mathrm{GINI} = \frac{1}{|\bar{X}|n(n-1)}\sum (2i-n-1)|X_i|
+\end{equation}
+
+where $n$ is the number of pixels, $X_i$ is the flux in pixel $i$ sorted in increasing order, and $\bar{X}$ is the mean flux. A low Gini value indicates a flat, uniform light profile; a high Gini value reflects central or localized light concentration.
+
+\subsection{$M_{20}$ Moment of Light}
+$M_{20}$ quantifies the spatial extent of the brightest 20\% of a galaxy's flux. It is defined as:
+\begin{equation}
+M_{20} = \log\left(\frac{\sum M_i}{M_{\mathrm{tot}}}\right),\quad \text{while } \sum f_i < 0.2 f_{\mathrm{tot}}
+\end{equation}
+
+with
+\begin{equation}
+M_{\mathrm{tot}} = \sum f_i\left((x_i-x_c)^2+(y_i-y_c)^2\right)
+\end{equation}
+
+Here, $f_i$ is the flux in pixel $i$, and $(x_c, y_c)$ is the galaxy's center. Low $M_{20}$ galaxies have bright regions near the center, while high $M_{20}$ values indicate spatially extended or clumpy brightness features.
+
+\subsection{Axial Ratio}
+The axial ratio is a simple geometric descriptor that measures the ellipticity of a galaxy by comparing the lengths of its semi-minor ($b$) and semi-major ($a$) axes:
+\begin{equation}
+q = \frac{b}{a}
+\end{equation}
+
+Values close to 1 indicate nearly circular (face-on) galaxies, while lower values reflect more elongated or edge-on orientations. The axial ratio provides a useful morphological constraint, especially for identifying disk-like or flattened systems.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{extremes_gini.png}
+\caption{Top row: galaxies from the top 5th percentile in Gini, showing light profiles dominated by central concentrations or compact bulges. Bottom row: galaxies from the bottom 5th percentile, diffuse light profiles}
+\label{fig:gini}
+\end{figure}
+
+\subsection{Concentration and Petrosian Radius}
+Concentration describes how steeply the light of a galaxy falls off from the center, typically defined as:
+\begin{equation}
+C = 5\log\left(\frac{r_{80}}{r_{20}}\right)
+\end{equation}
+
+where $r_{80}$ and $r_{20}$ are the radii containing 80\% and 20\% of the total flux, respectively. High-concentration galaxies (e.g., ellipticals) have steep central profiles; low-concentration galaxies (e.g., disks) are more extended and diffuse.
+
+The Petrosian radius is another size-related parameter, defined as the radius where the local surface brightness falls to a fixed fraction of the average surface brightness within that radius. It serves as a robust, redshift-independent size estimator.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{extremes_m20.png}
+\caption{Bottom row: low-$M_{20}$ galaxies, compact and centrally bright. Top row: high-$M_{20}$ galaxies with extended, clumpy light distributions.}
+\label{fig:m20}
+\end{figure}
+
+\subsection{Parameter Distributions Across the COSMOS Sample}
+To complement the visual extremes shown above, we also present histograms of the six primary morphological parameters across the full down-selected COSMOS catalog. These plots highlight the typical range and shape of the distributions from which percentile-based samples were drawn.
+
+\subsection{Evolution of Morphological Parameters Across Redshift}
+To complement the static visualizations of morphological extremes, we also explore how galaxy structure evolves with redshift by binning our COSMOS catalog into four redshift intervals: $0 < z \leq 1$, $1 < z \leq 2$, $2 < z \leq 3$, and $3 < z \leq 5$. These ranges correspond to epochs from the relatively local universe to peak galaxy formation activity and into early structure formation.
+
+For each redshift bin, we plot histograms of key morphological parameters. The results reveal how galaxy structure evolves, and offer critical guidance for simulation-based lensing inference at higher redshift.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{extremes_axial_ratio.png}
+\caption{Top row: galaxies with high axial ratio ($q \sim 1$), appearing round and face-on. Bottom row: galaxies with low axial ratio ($q < 0.4$), showing elongated, edge-on disk structures.}
+\label{fig:axial}
+\end{figure}
+
+These results emphasize the need to consider redshift-dependent morphology when simulating lensed sources. The source population at $z \sim 0.5$ differs markedly from that at $z > 2$, affecting arc structure, subhalo sensitivity, and lensing cross-sections.
+
+\subsection{Summary}
+The figures in this chapter demonstrate how morphological parameters translate into observable differences in galaxy appearance. Gini and concentration primarily reflect compactness, while $M_{20}$ and asymmetry highlight structural complexity and irregularities. These parameters are essential not only for morphological classification but also for selecting appropriate source galaxies in lensing simulations.
+
+The ability to visually connect parameter values with real galaxy structures is critical for constructing simulation catalogs and interpreting their outputs. These visual samples also serve as reference templates when evaluating how different morphologies affect lensing features in later chapters.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{extremes_concentration.png}
+\caption{Bottom row: galaxies with high-concentration and steep central light profiles. Top row: low-concentration galaxies with more extended profiles.}
+\label{fig:concentration}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{hist_size_axis_asymmetry.png}
+\caption{Histograms of half-light radius, axial ratio, and asymmetry across the COSMOS sample. These parameters probe size, elongation, and symmetry.}
+\label{fig:hist1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{hist_concentration_m20_gini.png}
+\caption{Histograms of concentration, $M_{20}$, and Gini coefficient. These probe light distribution compactness and structural irregularity.}
+\label{fig:hist2}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{z_asymmetry.png}
+\caption{Redshift evolution of galaxy asymmetry. Higher asymmetry values become more frequent at increasing redshift, consistent with enhanced merger rates and irregular structures.}
+\label{fig:zasym}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{z_axial_ratio.png}
+\caption{Redshift evolution of axial ratio. The distribution flattens at higher $z$, with more low-ratio (edge-on or irregular) systems.}
+\label{fig:zaxial}
+\end{figure}
+
+\section{Chapter 5: Morphology-Informed Simulation-Based Inference}
+\subsection{Overview and Context}
+One of the key applications of realistic galaxy morphology data is in the training of neural networks for simulation-based inference of dark matter substructure. In this chapter, we describe how the COSMOS-based source catalog I constructed---comprising 2,238 morphologically characterized galaxies---is being integrated into an end-to-end inference framework led by Alan Huang and Sebastian Wagner-Carena. This framework builds directly on the approach introduced in Wagner-Carena et al. (2023) \cite{wagnercarena2023}, which uses deep neural networks
+to constrain the normalization of the subhalo mass function (SHMF) in strong gravitational lens systems.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\textwidth]{z_concentration.png}
+\caption{Evolution of Petrosian concentration index. A decline in high-concentration galaxies with redshift suggests lower bulge-dominated fractions at earlier times.}
+\label{fig:zconc}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\textwidth]{z_gini.png}
+\caption{GINI coefficient evolution with redshift. GINI tends to decline, indicating more uniform light distributions in higher-redshift galaxies.}
+\label{fig:zgini}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\textwidth]{z_half_light_radius.png}
+\caption{Half-light radius evolution. Galaxies become smaller in angular size at increasing redshift, in line with expectations from hierarchical growth.}
+\label{fig:zrhalf}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\textwidth]{z_m20.png}
+\caption{Redshift evolution of $M_{20}$. Brighter features become more distributed at higher $z$, consistent with increased clumpiness or star-forming regions.}
+\label{fig:zm20}
+\end{figure}
+
+While I did not participate in the model development or training stages, my central contribution was the preparation of the filtered HDF5 catalog of real galaxy images and their associated morphological parameters. This catalog enabled the testing of morphology-driven sensitivity in the inference pipeline and is critical for conducting experiments to assess the impact of source structure on model predictions.
+
+\subsection{From Source Catalog to Training Input}
+The catalog described in Chapter 3---containing galaxies with measured parameters including Gini coefficient, $M_{20}$, Petrosian radius, axial ratio, and asymmetry---was astrometrically matched with COSMOS2020 redshift information and down-selected by apparent magnitude and morphological integrity. Each galaxy entry in the final HDF5 file was accompanied by its F814W cutout image, pixel sizes, and all relevant metadata.
+
+To enable fair training and reduce sample bias, this down-selected catalog was statistically reweighted relative to the full COSMOS23.5 sample. This was necessary because our selection cuts biased the sample toward larger and brighter galaxies. As shown in Figures \ref{fig:rw1} and \ref{fig:rw2}, a reweighting scheme was applied to better match the morphological distributions of the real galaxy population. These weights were then used during the neural network training process to reflect the true source population distribution.
+
+\subsection{Simulation-Based Inference Pipeline}
+The pipeline detailed in Wagner-Carena et al. (2023) employs a neural posterior estimator trained on hundreds of thousands of simulated lensed images. These simulations include realistic low-mass halo distributions, observational effects such as PSF and noise from HST imaging, and crucially, real COSMOS galaxy morphologies as sources. The model is trained to predict the posterior distribution of SHMF normalization parameters on individual lenses, which are then hierarchically combined to infer population-level dark matter structure statistics.
+
+This approach builds on earlier approximate Bayesian computation (ABC) techniques by directly learning a parametric posterior from high-dimensional images using a convolutional neural network. The advantages of this method are twofold: it enables full use of the image's information content and scales efficiently to large lens populations.
+
+The COSMOS-based sources used in training were either sampled directly from the raw population or filtered using a weighting strategy informed by morphological parameters. The goal was to quantify how sensitive the model is to source structure and whether realistic morphologies introduce systematic shifts in SHMF inference.
+
+\subsection{Understanding the Role of Morphology}
+By analyzing neural network sensitivity across different reweighted source sets, the research team was able to assess how features such as concentration or asymmetry influence the network's ability to recover subhalo signals. For instance, highly asymmetric galaxies may produce lensing images that mask or mimic substructure signals, whereas centrally concentrated sources may yield clearer perturbation patterns.
+
+The statistical reweighting visualizations in Figures \ref{fig:rw1} and \ref{fig:rw2} highlight this dependency. They show that the distribution of morphological features in the down-selected sample is not
+naturally representative of the overall COSMOS population, and corrections must be applied if the goal is to generalize the model's outputs to real lensing surveys.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.85\textwidth]{reweight_concentration_size.png}
+\caption{Distribution comparison for Petrosian concentration, and half-light radius, across the full COSMOS23.5 sample, down-selected sample, and the reweighted distribution used for inference training.}
+\label{fig:rw1}
+\end{figure}
+
+\subsection{Parameter Correlations and Catalog Structure}
+To better understand how morphological and photometric properties correlate across different catalog layers, we generated a corner plot using the \texttt{getdist} package, comparing the distributions and pairwise relationships between key parameters in the following subsets:
+\begin{itemize}
+\item \textbf{Morph catalog (red)} --- all galaxies with reliable morphology parameters.
+\item \textbf{Photo-z catalog (blue)} --- galaxies with clean photometric redshift data from COSMOS2020.
+\item \textbf{Three-catalog merge (green)} --- the final intersected set used for simulation-based inference, with full morphology, photometry, and image cutout coverage.
+\end{itemize}
+
+Figure~\ref{fig:corner} highlights several important trends. Strong correlations are visible between:
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.65\textwidth]{reweight_gini_petrosian_m20_axis.pdf}
+\caption{Distribution comparison for Gini coefficient, Petrosian radius, $M_{20}$, and axial ratio before and after reweighting.}
+\label{fig:rw2}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\textwidth]{corner.png}
+\caption{Corner plot of COSMOS morphological and photometric parameters, comparing distributions across the morphology-only, photo-z only, and fully merged catalogs.}
+\label{fig:corner}
+\end{figure}
+
+\begin{itemize}
+\item Petrosian radius and half-light radius, reflecting consistent galaxy size measurements.
+\item Gini and $M_{20}$, both of which relate to light concentration and structure.
+\item Photometric redshift and magnitude, where fainter galaxies tend to be at higher redshift.
+\end{itemize}
+
+More subtly, the joint distribution of axial ratio and $M_{20}$ shows morphological diversity across inclined disks and disturbed systems. The overlay across catalog subsets also confirms that the final merged sample (green) retains the statistical structure of its parent catalogs while filtering for observational completeness and quality.
+
+This corner plot serves as a diagnostic of catalog integrity and a validation that our filtered training sample still spans a representative range of morphologies and redshifts, after reweighting corrections are applied.
+
+\subsection{Next Steps and Integration with SLSIM}
+Following the generation and use of the down-selected morphology catalog, the next phase of my thesis work pivots toward integrating real COSMOS galaxy images into the SLSIM simulation pipeline. This integration will allow for the use of realistic source populations---rather than idealized Sersic profiles---in lensed image generation. The motivation is to extend the lessons learned from the work described in this chapter into a public-facing simulation framework that supports more physically accurate inference pipelines.
+
+\section{Chapter 6: Modification of SLSIM Framework}
+\subsection{Introduction}
+The SLSIM (Strong Lensing SIMulation) framework is a modular pipeline for generating realistic lensed images from synthetic or observed astronomical data. It defines the properties of the source galaxy, lens (deflector), and observational system, which are wrapped into a unified \texttt{Lens} object and rendered via the \texttt{simulate\_image} routine in \texttt{image\_simulation.py} \cite{slsim}.
+
+Each lensing system is composed of:
+\begin{enumerate}
+\item A source galaxy (point-like or extended),
+\item A deflector mass model (e.g., elliptical power-law or NFW halo),
+\item An optional line-of-sight component introducing shear or convergence.
+\end{enumerate}
+
+These are encapsulated in the \texttt{Lens} class (inheriting from \texttt{LensedSystemBase}) and passed to \texttt{SimAPI} for simulation.
+
+\subsection{SLSIM Source Pipeline and Its Limitations}
+SLSIM's default source module \texttt{source.py} primarily supports analytic light profiles:
+\begin{itemize}
+\item \texttt{single\_sersic}
+\item \texttt{double\_sersic}
+\item \texttt{interpolated} (experimental)
+\end{itemize}
+
+While fast and flexible, Sersic profiles do not capture the morphological diversity observed in real galaxies---such as clumps, asymmetries, and irregular star-forming regions---which can bias lensing observables and inference pipelines sensitive to image structure.
+
+\subsection{Matching Real COSMOS Galaxies to Simulated SkyPy Sources}
+To enable morphologically realistic source rendering, I developed the \texttt{real\_to\_sim.py} module. This module matches down-selected COSMOS galaxies to simulated SkyPy sources by comparing them in absolute magnitude and physical size (half-light radius in kpc). The resulting matched pairs enable interpolated source substitution in the SLSIM pipeline.
+
+The key components of this module include:
+\begin{itemize}
+\item \texttt{build\_real\_catalog()}: Constructs the real galaxy table with derived quantities (e.g., angular diameter distances, $R_{\mathrm{half}}$ in kpc, and $M_i$).
+\item \texttt{build\_sim\_catalog()}: Filters and loads the SkyPy catalog with physical sizes and rest-frame magnitudes.
+\item \texttt{build\_matched\_table()}: Performs nearest-neighbor matching in magnitude--size space using the SLSIM utility \texttt{match\_simulated\_to\_real()}.
+\item \texttt{plot\_mag\_size()}: Visualizes the quality of matches by comparing the parameter space distribution of real and simulated galaxies.
+\end{itemize}
+
+Figure~\ref{fig:magsize} shows two such scatter plot of the matched catalogs. The real COSMOS sample (blue) shows broader structural variation compared to the SkyPy simulated galaxies (orange), especially in the faint and extended tail. Matching is performed with a magnitude threshold and a size cutoff to ensure that interpolated sources are physically plausible and morphologically representative. SLSIM renders SkyPy galaxies based on realistic size and magnitude distributions from Shibuya et al. 2015 \cite{shibuya2015} and Bernardi et al. 2003 \cite{bernardi2003}.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{mag_size_20.png}
+\caption*{(a) $i$-band magnitude = 20}
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{mag_size_23.png}
+\caption*{(b) $i$-band magnitude = 23}
+\end{minipage}
+\caption{Comparison of COSMOS real galaxies (blue) and SkyPy-simulated sources (orange) in the absolute magnitude vs. half-light radius plane, for two different $i$-band magnitude cuts. These plots illustrate the matching space used for assigning real COSMOS sources to simulated SkyPy galaxies via nearest-neighbor matching.}
+\label{fig:magsize}
+\end{figure}
+
+\subsection{Incorporating Interpolated Sources into SLSIM}
+Once the matching is performed, each simulated SkyPy source is linked to a corresponding real COSMOS galaxy image and its associated parameters. These real images are passed to GalSim's \texttt{InterpolatedImage()} class and rendered into the simulation through the following changes:
+\begin{itemize}
+\item Extension of the \texttt{ExtendedSource} class to fully support the \texttt{interpolated} source type.
+\item Parameter and metadata integration via \texttt{source.py} and \texttt{lens.py}.
+\item Seamless compatibility with \texttt{Lenstronomy}-based modeling through \texttt{SimAPI}.
+\end{itemize}
+
+The updated pipeline replaces Sersic models with real light profiles during image rendering. Figure~\ref{fig:pair1} summarizes the new source-handling mechanism.
+
+\subsection{Demonstration: Simulated Images with Real Morphologies}
+To illustrate this integration, lensed images were generated using a fixed deflector model with both analytic Sersic and real interpolated sources. As shown in Figure~\ref{fig:pair1}, the real sources introduce significant morphological richness---such as clumps, asymmetry, and arc-scale brightness variation---not present in the smooth Sersic renderings.
+
+\newcommand{\pairfigure}[3]{%
+\begin{figure}[p]
+\centering
+\begin{minipage}{0.7\textwidth}
+\centering
+\includegraphics[width=\textwidth]{#1_source.png}
+\caption*{(a) COSMOS stamp: the original HST F814W cutout of the selected galaxy (ID #2) \textit{vs.} a rendering of the basic Sersic Profile fed into SLSIM.}#3
+\includegraphics[width=\textwidth]{#1_sharp.png}
+\caption*{(b) Simulated unconvoluted image using a Sersic source profile. Rendered using the \texttt{sharp\_image()} method from \texttt{image\_simulation.py}}
+\includegraphics[width=\textwidth]{#1_simulated.png}
+\caption*{(c) Simulated image using the matched COSMOS source interpolated via GalSim. This image was generated using the \texttt{simulate\_image()} method.}
+\end{minipage}
+\end{figure}}
+\pairfigure{pair1}{469823}{\label{fig:pair1}}
+\pairfigure{pair2}{134064}{}
+\clearpage
+
+\subsection{Conclusion}
+By incorporating real COSMOS galaxy morphologies through a structured matching pipeline and extending the SLSIM source rendering engine, this work enables simulation of more physically faithful lensed systems. These updates improve the realism of training datasets used in simulation-based inference, especially for models sensitive to arc-level structure and subhalo perturbations.
+
+\noindent\textbf{Code References:}
+\begin{itemize}
+\item \texttt{real\_to\_sim\_matching.py} -- Matching real galaxies to simulated sources
+\item \texttt{source.py} -- Source pipeline and interpolated image integration
+\item \texttt{lens.py} -- Source--deflector interface for lensing system objects
+\item \texttt{image\_simulation.py} -- Final rendering using \texttt{SimAPI}
+\end{itemize}
+
+\section{Chapter 7: Results and Discussion}
+\subsection{Rendering Outputs: Sersic vs. Interpolated Sources}
+To visualize the impact of incorporating real galaxy morphology into strong lensing simulations, a set of side-by-side comparisons were performed using the same simulated deflector but two different source models:
+\begin{enumerate}
+\item Analytic Sersic profile (the default in SLSIM)
+\item Interpolated COSMOS image (from the catalog developed in Chapter 3)
+\end{enumerate}
+
+Figure \textbf{??} shows selected examples from the brightest sources in the catalog, rendered using the \texttt{Deflector()} object \texttt{red\_one} and the \texttt{simulate\_image}, \texttt{lens\_image}, and \texttt{sharp\_image} functions in \texttt{image\_simulation.py}. These use the same configuration for lens mass and observing conditions, isolating the impact of source morphology.
+
+These examples highlight two key visual trends:
+\begin{itemize}
+\item \textbf{Real morphologies introduce substructure} within the arcs---often in the form of clumps, holes, or non-uniform light gradients.
+\item \textbf{Sersic profiles oversmooth light distributions}, often failing to represent off-axis features or asymmetry.
+\end{itemize}
+
+This structural complexity may mimic or conceal lensing perturbations from dark matter subhalos, underscoring the value of using realistic source populations.
+
+\subsection{Magnitude--Size Comparison: COSMOS vs. SkyPy}
+To further evaluate the correspondence between simulated and real galaxy properties, a 2D histogram was created comparing the half-light radii and absolute magnitudes of COSMOS sources to SkyPy-simulated galaxies used in earlier inference work.
+
+This comparison shows that COSMOS sources have greater dispersion and tail behavior at low brightness and large size. Without filtering or reweighting, these discrepancies could propagate biases into lensing simulations and inference pipelines. Magnitude-based filtering (e.g., $\pm 1$ mag) was thus applied in earlier catalog construction to produce better-matched populations for rendering and training.
+
+\subsection{Intended Extensions: Binned Simulations by Magnitude}
+Although a systematic batch comparison across all simulated galaxies has not yet been completed, this framework lays the groundwork for generating magnitude-binned simulations. The plan is to:
+\begin{itemize}
+\item Divide the COSMOS sample into magnitude bins (e.g., F814W = 20--21, 21--22, etc.)
+\item Simulate lensed images for each bin using both source types
+\item Analyze morphological differences and their effect on observables
+\end{itemize}
+Each bin would include statistical visualizations of:
+\begin{itemize}
+\item Pixel-level residuals between the two source models
+\item Shape and brightness of arcs
+\item Surface brightness contrast statistics
+\end{itemize}
+
+This structured approach would allow quantifying how source brightness (and associated morphology) drives variation in simulated data quality and its implications for detection or inference.
+
+\subsection{Discussion}
+The results shown here support a key claim: that realistic morphologies meaningfully alter lensed image structure. As seen in prior work (Wagner-Carena et al. 2023) \cite{wagnercarena2023}, inference pipelines are sensitive to morphological input. The modified SLSIM framework developed here enables scalable generation of morphologically diverse image datasets that reflect the complexity of real sky surveys.
+
+Future efforts will focus on extending this to:
+\begin{itemize}
+\item Simulation sets that include known subhalos to test detection accuracy
+\item Reweighting pipelines to normalize morphological bias across simulations
+\item Integrating more advanced morphological descriptors into rendering (e.g., Fourier or shapelet bases)
+\end{itemize}
+
+\section{Chapter 8: Conclusions and Future Work}
+\subsection{Conclusions}
+This thesis has examined the role of galaxy morphology in strong gravitational lensing simulations and its implications for dark matter substructure inference. While traditional lensing pipelines have relied heavily on idealized, parametric source models---most commonly Sersic profiles---this work demonstrates that integrating real galaxy images significantly enhances the realism and interpretability of simulated lensing data.
+
+The key contributions are summarized as follows:
+\begin{itemize}
+\item A matched morphological catalog of $\sim$2,200 COSMOS field galaxies was constructed, combining structural parameters with photometric redshifts and real HST image cutouts.
+\item The catalog was used by collaborators to train a neural network inference model (as described in Chapter 5), allowing the evaluation of how source morphology influences sensitivity to dark matter substructure.
+\item A new module (\texttt{real\_to\_sim\_matching.py}) was developed to link real COSMOS galaxies to SkyPy-simulated sources in magnitude--size space, enabling substitution of analytic profiles with realistic interpolated images.
+\item The SLSIM simulation framework was modified to support these interpolated sources, replacing analytic models with real light profiles for lensed image generation.
+\item A side-by-side visual comparison of Sersic and real-source simulations showed that real morphologies introduce structure and irregularity in the arcs, which may affect subhalo detectability and lens modeling.
+\end{itemize}
+
+Together, these results show that source morphology is not a negligible detail---it is a fundamental aspect of the lensing signal. For any inference framework sensitive to image-level statistics or arc-scale perturbations, the use of real sources is likely essential for unbiased dark matter constraints.
+
+\subsection{Future Work}
+Several promising directions build on the foundation established here:
+\begin{itemize}
+\item \textbf{Quantitative Metrics for Morphology Impact}: While this thesis focused on visual comparisons, future work should develop and apply automated metrics (e.g., arc curvature, brightness asymmetry, shapelets) to quantify how real morphology changes lensing observables.
+\item \textbf{Batch Simulations and Statistical Analysis}: With the updated SLSIM framework, one can simulate large datasets of lenses using magnitude-binned or redshift-binned COSMOS sources. These simulations can be analyzed for changes in arc features, subhalo detectability, or residual model mismatch.
+\item \textbf{Integration with Inference Pipelines}: A natural next step is to plug the new SLSIM-generated images directly into existing inference pipelines (e.g., the hierarchical models described by Wagner-Carena et al.), enabling a full end-to-end test of morphology sensitivity.
+\item \textbf{Expansion Beyond COSMOS}: The COSMOS field, while high-quality, represents a narrow redshift and morphological regime. Incorporating additional datasets (e.g., CANDELS, LSST image simulations) would broaden the coverage and improve generalizability.
+\item \textbf{Morphological Interpolation and Augmentation}: Future implementations may explore learned generative models (e.g., variational autoencoders or GANs) to interpolate or augment real morphologies beyond the discrete COSMOS samples.
+\end{itemize}
+
+As strong lensing enters a data-rich era with surveys like Euclid, Roman, and LSST, simulation tools must evolve to match observational complexity. This project takes a necessary step in that direction by bringing real galaxy structure into the simulation pipeline---a change that, as shown here, is both technically feasible and scientifically essential.
+
+\section*{Appendix: Code Structure and Scripts}
+\addcontentsline{toc}{section}{Appendix: Code Structure and Scripts}
+The following modules and scripts were developed or modified as part of this thesis project. They form the backbone of a workflow for catalog matching, source image preprocessing, pipeline integration, and lensing simulation using the SLSIM framework \cite{slsim}.
+
+\subsection*{A.1 Catalog Matching and Preprocessing}
+\begin{itemize}
+\item \texttt{real\_to\_sim\_matching.py}\\
+Python module for matching simulated SkyPy galaxies to real COSMOS images based on absolute magnitude and physical half-light radius. Outputs a combined catalog linking image file paths to matched parameters. Key functions:
+\begin{itemize}
+\item \texttt{build\_real\_catalog()}
+\item \texttt{build\_sim\_catalog()}
+\item \texttt{build\_matched\_table()}
+\item \texttt{plot\_mag\_size()}
+\end{itemize}
+\end{itemize}
+
+\subsection*{A.2 SLSIM Framework Modifications}
+These files adapt the public SLSIM package, available at \href{https://github.com/LSST-strong-lensing/slsim}{https://github.com/LSST-strong-lensing/slsim}, to support real COSMOS galaxy images as interpolated sources.
+\begin{itemize}
+\item \texttt{source.py}\\
+Adds support for the \texttt{interpolated} source type using GalSim's \texttt{InterpolatedImage}.
+\item \texttt{lens.py}\\
+Defines source--deflector configurations for individual lens systems.
+\item \texttt{slsim\_object.py} \& \texttt{lensed\_system\_base.py}\\
+Base class definitions for constructing and managing lensing system objects.
+\end{itemize}
+
+\subsection*{A.3 Demonstration and Analysis Notebooks}
+\begin{itemize}
+\item \texttt{Down\_selecting\_training\_sample.ipynb}\\
+Catalog filtering and preprocessing of COSMOS source candidates.
+\item \texttt{sersic\_vs\_interpolated\_demo.ipynb}\\
+Visual demonstration comparing simulated lensing outputs from Sersic versus interpolated real sources.
+\end{itemize}
+
+\nocite{*}
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\acknowledgments
+I would first and foremost like to express my deepest gratitude to my advisor, Professor Simon Birrer, for his extraordinary guidance, mentorship, and patience throughout this project. His encouragement, technical insight, and calm presence were instrumental during every phase---especially through the many scope changes, delays, and iterations. I could not have asked for a more generous or supportive mentor.
+
+I am profoundly thankful to my parents, whose unwavering love and belief in me have carried me through every challenge. Their support---both emotional and practical---has been the foundation of everything I've achieved.
+
+Finally, to my friends, on campus and beyond: thank you for standing by me. Your presence, humor, and understanding meant the world during some of the most difficult moments of the past year. I owe you more than I can say.
+
+\end{document}

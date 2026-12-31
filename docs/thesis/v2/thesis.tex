@@ -1,0 +1,464 @@
+% Corrected version of the thesis. The submitted text is in ../v1; corrections.tex lists every change of substance.
+\documentclass[a4paper,11pt]{article}
+\usepackage{jcappub}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{textcomp,booktabs,tikz}
+\usetikzlibrary{calc,angles,quotes}
+\graphicspath{{figures/}}
+\newcommand{\Sersic}{S\'ersic}
+\newcommand{\MB}{M_B}
+
+\makeatletter\gdef\@fpheader{Stony Brook University\\PHY 595: Master's Thesis\\Corrected version, December 2026}\makeatother
+\title{Source Morphology in Gravitational Lensing and Its Impact on Dark Matter Inference}
+\author{Rahul Karthik}
+\affiliation{Stony Brook University, Stony Brook, NY, U.S.A}
+\emailAdd{rahul.karthik@stonybrook.edu}
+
+\abstract{Strong gravitational lensing probes dark matter on sub-galactic scales, but its interpretation depends on what is assumed about the background source galaxies. This thesis prepares realistic sources for simulated lenses. We match 55,360 Hubble Space Telescope galaxy images from the COSMOS field to a published morphology catalog and select 2,238 bright, well-resolved galaxies: 2,140 for training and 98 for validation. The selection strongly favors concentrated, low-asymmetry galaxies, and we compute weights that bring each morphology parameter back towards its distribution in the parent sample. We then compare the training galaxies with a simulated population from SkyPy in rest-frame $B$-band luminosity and half-light radius. Between 62.7\% and 63.9\% of simulated galaxies have a real counterpart within 0.2 mag and 10\% in size; fainter than $\MB \approx -16$ almost none do. Lensing one real galaxy and its own smooth \Sersic{} fit shows structure in the arcs that the smooth model lacks. Whether that structure changes the detection of dark matter subhalos, or biases the inferred subhalo mass function, is not measured here and remains the open question. This version corrects the thesis submitted in May 2025; appendix~\ref{app:changes} lists the changes.}
+
+\begin{document}
+\maketitle
+\flushbottom
+
+\section{Introduction}
+\subsection{Motivation}
+Gravitational lensing, predicted by Einstein's theory of General Relativity, is a central tool of observational cosmology. Mass bends the path of light, so lensing measures how mass is distributed whether or not that mass shines. It is used to map large-scale structure, to measure the Hubble constant from time delays, and to study distant galaxies that would be too faint to see without magnification \cite{saha2024,treu2010}.
+
+In strong lensing a single source produces several images. Those images are sensitive to mass on galactic and sub-galactic scales: small dark matter clumps change their relative brightness and distort extended arcs, and both effects can be used to test the cold dark matter (CDM) model \cite{dalal2002,vegetti2010}.
+
+Wagner-Carena et al. \cite{wagnercarena2023} showed, on simulated lenses, that a neural network combined with a hierarchical analysis can recover the normalization of the subhalo mass function from many lenses. Their sources are real COSMOS galaxies. They point out that the usable galaxies are nearby and well resolved, and that treating them as typical of the high-redshift population is an assumption. Many other simulations use smooth \Sersic{} profiles as sources, which leave out the structure of real galaxies.
+
+Forecasts put the number of galaxy-scale strong lenses that Euclid and LSST can discover above $10^5$ each \cite{collett2015}. With samples that large, errors in the modeling will matter more than noise, and the treatment of the source is one place where such errors can enter.
+
+Galaxies are diverse even at fixed brightness and size. Visual classification of large samples, as in Galaxy Zoo \cite{lintott2008}, shows spiral arms, bars and irregular shapes that a smooth analytic model does not describe.
+
+\subsection{Focus}
+This thesis asks how realistic source galaxies can be placed into strong lensing simulations without biasing the source population. It has two parts.
+
+The first is a catalog. We match COSMOS galaxy images to the morphology measurements of Cassata et al. \cite{cassata2007}, select the galaxies that are usable as sources, and measure how far that selection is from the population it came from. Weights then correct the difference, one parameter at a time.
+
+The second is a comparison with simulated galaxies. The SLSIM package \cite{slsim} draws its sources from a simulated population. We ask which simulated galaxies have a real counterpart of similar luminosity and size, and show what replacing a smooth profile by a real image does to a lensed arc.
+
+The motivating question is whether source structure biases dark matter inference. This thesis prepares the ingredients for that test. It does not carry it out.
+
+\subsection{Contribution}
+\begin{itemize}
+\item \textbf{Morphological catalog.} 55,360 COSMOS galaxies with images, redshifts and measured morphology, and a selected sample of 2,238 galaxies suitable as lensed sources.
+\item \textbf{Selection bias and weights.} A measurement of how the selection distorts each morphology parameter, and weights that largely correct each one.
+\item \textbf{Matching to simulated galaxies.} A comparison of real and simulated galaxies in the same rest-frame band, with the same cosmology and size definition, showing where real galaxies can stand in for simulated ones and how often each is reused.
+\item \textbf{Real sources in lens simulations.} A demonstration, for one galaxy, of the structure that a \Sersic{} fit misses once lensed.
+\end{itemize}
+
+\section{Background and Literature Review}
+\subsection{Basics of Gravitational Lensing}
+Gravitational lensing occurs when the gravitational field of a massive object bends the path of light from a background source. The consequences include multiple images, magnification, distortion and time delays. In the strong regime the deflection is large enough to produce separate images or a complete Einstein ring \cite{saha2024}.
+
+When the lens is thin compared with the distances involved, its mass can be projected onto a plane. Figure~\ref{fig:geometry} shows the geometry. A source at angle $\boldsymbol\beta$ appears at every angle $\boldsymbol\theta$ that solves the lens equation,
+\begin{equation}
+\boldsymbol\beta = \boldsymbol\theta - \boldsymbol\alpha(\boldsymbol\theta), \qquad \boldsymbol\alpha = \frac{D_{ds}}{D_s}\,\hat{\boldsymbol\alpha} = \nabla\psi ,
+\end{equation}
+where $\hat{\boldsymbol\alpha}$ is the deflection of the light ray, $\psi$ is the lensing potential, and $D_d$, $D_s$ and $D_{ds}$ are angular-diameter distances to the lens, to the source, and from lens to source. Magnification and shear follow from the second derivatives of $\psi$.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=1.05,>=stealth]
+\coordinate (O) at (0,0); \coordinate (L) at (6,0); \coordinate (S) at (10.5,0);
+\coordinate (R) at (6,1.5); \coordinate (Src) at (10.5,0.9); \coordinate (Im) at (10.5,2.625);
+\draw[dashed,gray] (O)--(S);
+\draw[gray] (0,-0.5)--(0,3); \draw[gray] (6,-0.5)--(6,3); \draw[gray] (10.5,-0.5)--(10.5,3);
+\fill[blue!18] (6,0) ellipse (0.22 and 0.75);
+\draw[very thick] (Src)--(R)--(O); \draw[dashed] (R)--(Im); \draw[dashed] (O)--(Src);
+\fill (Src) circle (2pt) node[right=3pt]{source}; \draw (Im) circle (2pt) node[right=3pt]{image};
+\fill (O) circle (2pt); \node[below=14pt] at (O) {observer}; \node[below=14pt] at (L) {lens plane}; \node[below=14pt] at (S) {source plane};
+\draw (3.4,0) arc[start angle=0,end angle=4.9,radius=3.4]; \node at (3.75,0.15) {$\beta$};
+\draw (2.2,0) arc[start angle=0,end angle=14.04,radius=2.2]; \node at (2.02,0.25) {$\theta$};
+\draw (8.1,1.22) to[bend right=12] (8.15,2.04); \node at (8.55,1.55) {$\hat\alpha$};
+\draw[<->] (0,-1.25)--(6,-1.25) node[midway,fill=white]{$D_d$}; \draw[<->] (6,-1.25)--(10.5,-1.25) node[midway,fill=white]{$D_{ds}$};
+\draw[<->] (0,-1.75)--(10.5,-1.75) node[midway,fill=white]{$D_s$};
+\end{tikzpicture}
+\caption{Geometry of a gravitational lens (not to scale). Light from a source at angle $\beta$ is deflected by $\hat\alpha$ in the lens plane and is seen at angle $\theta$.}
+\label{fig:geometry}
+\end{figure}
+
+Lensing responds to all the mass along the line of sight, luminous or dark, and does not depend on how that mass moves or shines. It also conserves surface brightness, so structure in the source is carried into the arcs. That is why the source model matters.
+
+\subsection{Strong Lensing as a Probe of Dark Matter}
+CDM predicts many low-mass subhalos, most of which host no visible galaxy. They can be found in two ways. A subhalo changes the brightness ratios of a multiply imaged point source, such as a quasar \cite{dalal2002}, and it distorts a lensed arc locally \cite{vegetti2010}. This thesis concerns the second.
+
+These measurements need high resolution images and accurate models of both the lens mass and the source light. Clumps in the source and clumps in the lens can produce similar features in an arc, and separating them is part of the problem.
+
+\subsection{Simulation-Based Inference Pipelines}
+The likelihood of a lensed image, given a population of subhalos, is intractable in practice, because it requires summing over all possible subhalo configurations. Simulation-based inference avoids it: many lenses are simulated and the relation between images and parameters is learned from them.
+
+Wagner-Carena et al. \cite{wagnercarena2023} train a neural network on 500,000 simulated images to estimate the posterior distribution of the lens parameters and of the subhalo mass function normalization for each lens. They then combine many lenses hierarchically. This approach, neural posterior estimation, differs from approximate Bayesian computation, which instead keeps the simulations whose summary statistics resemble the data.
+
+The conclusions of such a pipeline are only as good as its simulations, including the mass model, the source, the noise and the instrument. SLSIM \cite{slsim} simulates populations of strong lenses with realistic lens and source populations and observing conditions. It uses lenstronomy \cite{lenstronomy,lenstronomy2} for the lensing calculations and SkyPy \cite{skypy} for the simulated galaxies.
+
+\subsection{Importance of Source Morphology}
+Real galaxies have asymmetries, clumps and several components. If simulations use only smooth sources, a method trained on them has never seen structure that comes from the source, and could in principle attribute it to the lens. Whether this happens, and how large the effect is, has to be measured with matched sets of simulated lenses. It is the motivation for this work and not one of its results.
+
+\subsection{Realistic Source Modeling}
+One way to make sources realistic is to use images of real galaxies, and to describe them by measurable quantities so that the sample can be compared with a population. We use the following, defined in section~\ref{sec:morphology}: the Gini coefficient (how unevenly the light is distributed among pixels), $M_{20}$ (how far from the center the brightest regions lie), concentration (how steeply the light falls off), asymmetry (how much the galaxy changes when turned by $180^\circ$), axial ratio, and the Petrosian and half-light radii.
+
+\section{Data and Catalog Construction}
+\subsection{COSMOS Field}
+The Cosmic Evolution Survey (COSMOS) covers about 2 square degrees with imaging from the Hubble Space Telescope (HST) and many other telescopes \cite{scoville2007}. Its HST images in the F814W filter have the resolution needed to measure galaxy shapes. Figure~\ref{fig:coverage} shows the coverage of the two main data sets.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.9\textwidth]{sky_coverage.png}
+\caption{Sky coverage in right ascension and declination. Left: the Cassata et al. morphology catalog. Right: the COSMOS galaxy images distributed for GalSim (F814W $<23.5$). The gaps on the right come from the selection of galaxies suitable for image simulation.}
+\label{fig:coverage}
+\end{figure}
+
+We use three sources of data:
+\begin{itemize}
+\item \textbf{Cassata et al. morphology catalog} \cite{cassata2007}: Gini, $M_{20}$, concentration, asymmetry, axial ratio, and Petrosian and half-light radii for 232,022 galaxies, measured automatically.
+\item \textbf{COSMOS images for GalSim}: 56,062 HST image cutouts with F814W $<23.5$, their point-spread functions, \Sersic{} fits and photometric redshifts, prepared for the GalSim package \cite{mandelbaum2012,rowe2015}. All redshifts in the matched catalog come from this sample.
+\item \textbf{COSMOS2020} \cite{weaver2022}: photometry from the ultraviolet to the infrared. We use it to compute rest-frame magnitudes (section~\ref{sec:matching}).
+\end{itemize}
+
+\subsection{Cross-matching and Astrometric Alignment}
+Each GalSim image is matched to the nearest Cassata galaxy within 1 arcsecond, and each Cassata galaxy is used at most once. This gives 55,360 galaxies, which we call the \emph{parent sample}. The match is clean: the median separation is 0.015 arcsec, and only 0.10\% of pairs differ by more than 0.5 mag in F814W. Pairs that disagree in brightness are kept and flagged. Only 6 differ by more than 1 mag, and none of those is selected below.
+
+Physical sizes use the angular-diameter distance and absolute magnitudes the luminosity distance, both in the Planck 2013 cosmology.
+
+\subsection{Selecting Galaxies for Simulation}
+\label{sec:selection}
+A galaxy is useful as a lensed source only if it is bright and well resolved; otherwise the simulation lenses noise and blur. We apply the cuts used by Wagner-Carena et al. \cite{wagnercarena2023}:
+\begin{itemize}
+\item F814W magnitude brighter than 20;
+\item image cutout at least 50 pixels on its shorter side (0.03 arcsec per pixel);
+\item photometric redshift below 1;
+\item flux radius larger than 10 pixels.
+\end{itemize}
+
+With the image defects listed by those authors removed, 2,238 galaxies remain: 2,140 for training, and 98 of the 99 on their validation list (the other has no morphology match). No galaxy is in both sets. The training galaxies have a median redshift of 0.30, so they are much closer than typical lensed sources. Using them assumes that their structure resembles that of more distant galaxies.
+
+\subsection{Illustrative Examples from the Matched Catalog}
+Figure~\ref{fig:samples} shows four of the brightest galaxies with their measured parameters. Their brightness differs by only 0.3 mag, yet they include a face-on spiral, an edge-on disk with a dust lane, and two smooth spheroids. Two sources of equal brightness can therefore produce very different arcs.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{sample_galaxies.png}
+\caption{Four bright COSMOS galaxies on a logarithmic brightness scale. Labels give the identifier, F814W magnitude, redshift $z$, Gini coefficient $G$, $M_{20}$, concentration $C$, asymmetry $A$, axial ratio $b/a$ and half-light radius $r_{1/2}$.}
+\label{fig:samples}
+\end{figure}
+
+\section{Visualizing Galaxy Morphology}
+\label{sec:morphology}
+Morphology parameters reduce an image to a few numbers. This section defines the ones we use, shows what high and low values look like, and examines how they change with redshift.
+
+\subsection{Gini Coefficient}
+The Gini coefficient measures how unevenly the light of a galaxy is distributed among its pixels \cite{abraham2003,lotz2004}:
+\begin{equation}
+G = \frac{1}{\overline{|X|}\,n(n-1)}\sum_{i=1}^{n} (2i-n-1)\,|X_i| ,
+\end{equation}
+where $n$ is the number of pixels, the fluxes $|X_i|$ are sorted in increasing order and $\overline{|X|}$ is their mean. $G=0$ if every pixel is equally bright and $G=1$ if one pixel holds all the light.
+
+\subsection{$M_{20}$ Moment of Light}
+$M_{20}$ measures how far the brightest regions lie from the center \cite{lotz2004}. With $f_i$ the flux of pixel $i$ and $(x_c,y_c)$ the center of the galaxy,
+\begin{equation}
+M_i = f_i\left[(x_i-x_c)^2+(y_i-y_c)^2\right], \qquad M_{\mathrm{tot}} = \sum_i M_i ,
+\end{equation}
+\begin{equation}
+M_{20} = \log_{10}\left(\frac{\sum_i M_i}{M_{\mathrm{tot}}}\right), \quad \text{summing the brightest pixels first while } \sum_i f_i < 0.2 f_{\mathrm{tot}} .
+\end{equation}
+Very negative values mean that the brightest light is central; values closer to zero mean bright regions away from the center.
+
+\subsection{Axial Ratio}
+The axial ratio compares the minor and major axes, $q=b/a$. Values near 1 are round. Low values are elongated and are often disks seen edge-on.
+
+\subsection{Concentration, Asymmetry and Petrosian Radius}
+Concentration describes how steeply the light falls off from the center:
+\begin{equation}
+C = 5\log_{10}\left(\frac{r_{80}}{r_{20}}\right),
+\end{equation}
+where $r_{80}$ and $r_{20}$ contain 80\% and 20\% of the flux. Elliptical galaxies have high concentration and disks have low concentration. Asymmetry compares an image with itself rotated by $180^\circ$ \cite{abraham1996}: it is near zero for a smooth spheroid and grows with spiral structure, clumps and mergers. Image noise also raises it.
+
+The Petrosian radius is where the local surface brightness falls to a fixed fraction of the mean surface brightness inside it \cite{petrosian1976}. Because it is defined by a ratio, it is not affected by the dimming of surface brightness with redshift.
+
+Figure~\ref{fig:archetypes} shows galaxies near the 5th and 95th percentile of four parameters, among galaxies brighter than F814W $=21$ with physically possible values. The last condition matters. The most extreme entries of the raw catalog are mostly failed measurements, such as Gini values above 1.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\textwidth]{morphology_archetypes.png}
+\caption{Galaxies near the 5th percentile (left three columns) and the 95th percentile (right three) of the Gini coefficient, $M_{20}$, concentration and axial ratio, one parameter per row.}
+\label{fig:archetypes}
+\end{figure}
+
+\subsection{Parameter Distributions and Correlations}
+\label{sec:correlations}
+Figure~\ref{fig:corner} shows the joint distributions in the parent sample and in the training sample. Gini, $M_{20}$ and concentration are strongly correlated: the rank correlation is $-0.76$ between Gini and $M_{20}$, $0.78$ between Gini and concentration, and $-0.84$ between $M_{20}$ and concentration. They are largely three measures of the same property. The Petrosian and half-light radii are nearly interchangeable (0.97). Larger galaxies tend to have a lower Gini coefficient ($-0.49$), and fainter galaxies tend to lie at higher redshift (0.40). The axial ratio is almost independent of the other shape parameters (0.22 at most).
+
+The figure also shows how unrepresentative the training sample is. It lies at high Gini, low $M_{20}$ and high concentration, and at much lower redshift and brighter magnitude than the parent sample.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.92\textwidth]{corner.png}
+\caption{Joint distributions of Gini coefficient $G$, $M_{20}$, concentration $C$, axial ratio $b/a$, photometric redshift $z$ and F814W magnitude, for the parent sample (grey) and the training sample (blue). Contours enclose 68\% and 95\% of galaxies. Galaxies outside the plotted ranges, about 1\% of each sample, are left out.}
+\label{fig:corner}
+\end{figure}
+
+\subsection{Morphology and Redshift}
+Figure~\ref{fig:evolution} splits the parent sample into three redshift bins. Only 37 galaxies lie above $z=3$, too few to show. The survey is limited in brightness, so distant galaxies are seen only if they are luminous, and luminous galaxies have different shapes. A trend with redshift can therefore be a trend with luminosity in disguise. Table~\ref{tab:trends} separates the two by comparing galaxies within one magnitude in rest-frame luminosity (section~\ref{sec:matching} explains how it is computed). A narrow range of \emph{apparent} magnitude would not work, because there luminosity rises with redshift almost one to one (rank correlation 0.97).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{redshift_evolution.png}
+\caption{Morphology parameters of the parent sample in three redshift bins; the legend gives the number of galaxies. The highest bin is small and noisy. The 115 galaxies with physically impossible values are left out.}
+\label{fig:evolution}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+ & & \multicolumn{3}{c}{At fixed luminosity $\MB$} \\
+\cmidrule(l){3-5}
+Parameter & All & $-22$ to $-21$ & $-21$ to $-20$ & $-20$ to $-19$ \\
+\midrule
+Gini & $-0.16$ & $-0.47$ & $-0.39$ & $-0.34$ \\
+Concentration & $-0.07$ & $-0.37$ & $-0.28$ & $-0.24$ \\
+$M_{20}$ & $0.19$ & $0.43$ & $0.35$ & $0.30$ \\
+Asymmetry & $0.31$ & $0.46$ & $0.35$ & $0.26$ \\
+Axial ratio & $0.10$ & $-0.08$ & $-0.04$ & $-0.04$ \\
+Half-light radius & $0.39$ & $-0.16$ & $-0.06$ & $-0.01$ \\
+\midrule
+Galaxies & 55,202 & 10,969 & 15,559 & 12,222 \\
+\bottomrule
+\end{tabular}
+\caption{Rank correlation of each parameter with photometric redshift, for all galaxies and at fixed rest-frame $B$ luminosity. The half-light radius is in physical units. Galaxies with physically impossible values or no rest-frame magnitude are left out.}
+\label{tab:trends}
+\end{table}
+
+At fixed luminosity, more distant galaxies are less concentrated, have a lower Gini coefficient, and have a higher $M_{20}$ and asymmetry. Except for asymmetry, these trends are clearly stronger than in the whole sample, where the growing share of luminous, concentrated galaxies partly hides them. They are what more irregular, star-forming galaxies at early times would produce. They are also what the observations would produce by themselves: at a given luminosity a distant galaxy is fainter, noisier, less well resolved, and seen in bluer rest-frame light, where star-forming regions stand out. This test cannot separate the two, so the cause is not established.
+
+The other two parameters behave differently. The share of elongated galaxies ($q<0.4$) falls from 17\% at $z<1$ to 8\% at $1<z<2$, but at fixed luminosity it hardly changes: 6.4\% and 6.9\% for $-22<\MB<-21$, and 14.8\% and 15.2\% for $-21<\MB<-20$. Only among the most luminous galaxies ($-23<\MB<-22$) does it rise a little, from 3\% to 5\%. The apparent trend comes from luminous galaxies being rounder. Physical size rises with redshift in the whole sample for the same kind of reason. At fixed luminosity it falls slightly, and clearly only for the most luminous galaxies ($-0.39$ for $-23<\MB<-22$).
+
+\subsection{Summary}
+The parameters describe real, visible differences between galaxies, but Gini, $M_{20}$ and concentration carry much the same information. At fixed luminosity, galaxies at higher redshift are less concentrated and more asymmetric, though the observations alone could cause this. Trends in elongation, and most of the trend in size, come from selection.
+
+\section{Morphology-Weighted Training Data}
+\subsection{Overview and Context}
+The 2,238 selected galaxies were prepared as sources for a simulation-based inference project led by Alan Huang and Sebastian Wagner-Carena, which builds on Wagner-Carena et al. \cite{wagnercarena2023}. My contribution was the filtered catalog of images, morphology parameters and weights. I did not take part in developing or training the model, and none of its results are reported here.
+
+\subsection{Weights}
+Bright, large galaxies are not typical galaxies. To correct this, each training galaxy receives one weight per morphology parameter. The range of the parameter is divided into 100 bins, and a galaxy in bin $k$ gets
+\begin{equation}
+w_k \propto \min\left(\frac{N_k^{\mathrm{parent}}}{N_k^{\mathrm{training}}},\, c\right),
+\end{equation}
+where the cap $c$ is the 95th percentile of the ratio over all bins, so that a few rare galaxies cannot dominate. Figure~\ref{fig:weights} shows the result, and table~\ref{tab:weights} what it costs. The effective sample size, $(\sum w)^2/\sum w^2$, is the number of equally weighted galaxies that would give the same statistical precision.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{training_distributions.png}
+\caption{Morphology parameters of the parent sample (grey), the training sample (blue) and the training sample after weighting (orange). Each panel uses the weight for its own parameter.}
+\label{fig:weights}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Parameter & Effective sample size & Galaxies with zero weight \\
+\midrule
+Gini & 730 & 0.9\% \\
+$M_{20}$ & 939 & 0.0\% \\
+Concentration & 1,040 & 0.0\% \\
+Asymmetry & 907 & 0.0\% \\
+Axial ratio & 2,030 & 0.0\% \\
+Petrosian radius & 1,557 & 0.0\% \\
+Half-light radius & 1,814 & 0.1\% \\
+\bottomrule
+\end{tabular}
+\caption{Cost of the weights for the 2,140 training galaxies. Galaxies outside the histogram range of a parameter get zero weight.}
+\label{tab:weights}
+\end{table}
+
+The weights have three limits.
+\begin{itemize}
+\item \textbf{They cannot restore what is missing.} 25\% of the parent sample has a Gini coefficient below 0.4, but only 30 of the 2,140 training galaxies do. The weighted Gini distribution still falls short there.
+\item \textbf{They act on one parameter at a time.} Correcting one does not correct the others. Because Gini, $M_{20}$ and concentration are correlated, multiplying their weights would over-correct.
+\item \textbf{The asymmetry weights depend on the bin width.} The asymmetry histogram runs from $-0.02$ to 1.0 and covers every galaxy. The weighted mean asymmetry is 0.170, against 0.191 in the parent sample and 0.099 before weighting. With bins ten times narrower it is only 0.132, because 21\% of the parent sample then falls into bins with no training galaxy (5.7\% with 100 bins).
+\end{itemize}
+
+The original version of the asymmetry weights stopped at 0.1 and gave 41\% of the training galaxies zero weight; figure~\ref{fig:asymmetry} compares the two.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\textwidth]{asymmetry_weights.png}
+\caption{Asymmetry weights. Left: the distribution before and after weighting, for the original range (0 to 0.1, ``v0.2'') and the corrected range. Right: the share of the total weight carried by each training galaxy.}
+\label{fig:asymmetry}
+\end{figure}
+
+\subsection{Training Files}
+Each file holds the F814W image, redshift, morphology parameters and weights of every galaxy, all in the same row order. Files made before December 2026 paired nearly every image with the parameters and weights of a different galaxy, and their validation set held 24 arbitrary galaxies instead of the intended 98. Any network trained on one of those files needs checking.
+
+\subsection{Use in Simulation-Based Inference}
+In the pipeline of Wagner-Carena et al. \cite{wagnercarena2023}, real galaxy images are placed behind simulated lenses, and the network learns to tell their structure from that of subhalos. Weighted sampling would let such a network see a source population closer to the parent sample. A useful test would train the same network on weighted, unweighted and smooth sources and compare the recovered subhalo mass function. Highly asymmetric galaxies are a natural place to look for confusion with subhalos, but that is a hypothesis.
+
+\section{Real Galaxies in the SLSIM Framework}
+\subsection{SLSIM and Its Sources}
+SLSIM \cite{slsim} describes each lens system by a source, a deflector and optional line-of-sight effects, and renders images with lenstronomy \cite{lenstronomy,lenstronomy2}. By default its extended sources are drawn from a SkyPy galaxy population \cite{skypy} and rendered as smooth \Sersic{} profiles. These are fast and flexible but contain no clumps, spiral arms or asymmetry.
+
+For the submitted thesis I modified a copy of SLSIM to accept real galaxy images as sources and to pair them with simulated galaxies. The pairing step was wrong (appendix~\ref{app:changes}), and the images made with it are withdrawn. The current public version of SLSIM accepts interpolated images as sources itself, so the modified copy was not carried over.
+
+\subsection{Matching Real and Simulated Galaxies}
+\label{sec:matching}
+To replace a simulated galaxy by a real one, the two should have similar luminosity and size. That comparison is meaningful only if both sides are measured in the same way.
+
+\textbf{Simulated galaxies.} We generated SkyPy galaxies over 0.01 square degrees with $0<z<5$, about 14,700 galaxies per run, for four random seeds. SkyPy provides absolute magnitudes in the rest-frame Bessell $B$ band.
+
+\textbf{Real galaxies.} The absolute magnitude follows from the luminosity distance $D_L=(1+z)^2D_A$ and the K-correction $K$, which converts the observed band to rest-frame $B$:
+\begin{equation}
+\MB = m - 5\log_{10}\left(\frac{D_L}{10\,\mathrm{pc}}\right) - K .
+\end{equation}
+For 59\% of the training galaxies we fit galaxy spectral templates \cite{blanton2007}, the same ones SkyPy uses, to their COSMOS2020 photometry from $u$ to $K_s$. The other 41\% lie outside that catalog's footprint or have no usable photometry; they receive a correction calibrated on similar galaxies.
+
+\textbf{Matching rule.} Each simulated galaxy takes the nearest training galaxy within 0.2 mag in $\MB$ and 10\% in half-light radius. A real galaxy may be used more than once. The tolerances were not tuned.
+
+\subsection{Results of the Matching}
+Table~\ref{tab:matching} gives the results, and figures~\ref{fig:plane}, \ref{fig:fraction} and \ref{fig:reuse} show them for one seed. About 63\% of simulated galaxies have a real counterpart. Between $\MB\approx-17.5$ and $-22.5$, where the training sample lies, the figure is above 90\%. Fainter than $\MB\approx-16$ there are almost no matches, because the selection contains no faint galaxies. The comparison with the parent sample in figure~\ref{fig:fraction} shows that this limit comes mostly from the selection cuts, not from a shortage of COSMOS galaxies.
+
+\begin{table}[tbp]
+\centering
+\begin{tabular}{crrrr}
+\toprule
+Seed & Simulated galaxies & Training galaxies & Most uses of & Matches from the \\
+ & matched & used & one galaxy & most-used 1\% \\
+\midrule
+0 & 62.7\% & 77.8\% & 105 & 14.8\% \\
+1 & 63.9\% & 78.0\% & 124 & 14.7\% \\
+2 & 63.2\% & 79.4\% & 123 & 14.9\% \\
+3 & 62.7\% & 78.6\% & 104 & 14.4\% \\
+\bottomrule
+\end{tabular}
+\caption{Matching of simulated galaxies to the 2,140 training galaxies.}
+\label{tab:matching}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.8\textwidth]{matching_plane.png}
+\caption{Simulated and real galaxies in rest-frame $B$ absolute magnitude and half-light radius. Grey: all simulated galaxies. Blue: those with a match. Orange: the training galaxies.}
+\label{fig:plane}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.72\textwidth]{matching_fraction.png}
+\caption{Top: fraction of simulated galaxies with a real match, by absolute magnitude, for the training sample (solid; orange for simulated galaxies at $z<1$ only) and for the whole parent sample (dashed). The shaded band is the range of the training sample. Bottom: number of simulated galaxies.}
+\label{fig:fraction}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\textwidth]{matching_reuse.png}
+\caption{Reuse of real galaxies. Left: how many simulated galaxies are matched to each training galaxy. Right: share of all matches supplied by the most-used training galaxies; the dotted line is equal use.}
+\label{fig:reuse}
+\end{figure}
+
+Reuse is uneven. The most-used 1\% of training galaxies supply about 15\% of all matches, so a large simulated sample would contain some galaxies many times. A network could learn to recognize them.
+
+\subsection{Uncertainties of the Matching}
+\begin{itemize}
+\item \textbf{Magnitudes.} Template fits are good to about 0.1 mag. The calibrated correction used for the other 41\% is good to about 0.26 mag, larger than the matching tolerance, so those matches are less certain. Redshift errors add about 0.1 mag.
+\item \textbf{Sizes.} The telescope blurs the real images, which makes the training galaxies appear larger by a median of 3\%, and by more than 10\% for 8\% of them. The simulated sizes are not blurred. A simple correction does not hold for the HST point-spread function, so the sizes are left uncorrected. Correcting each galaxy with its own fitted model changes the matched fraction from 62.7\% to 62.9\%.
+\item \textbf{Redshift.} The matching ignores it. A pair typically differs by about 2.3 in redshift, so a real galaxy often stands in for one seen at a much earlier time.
+\item \textbf{The simulated population} has limits of its own. Its faintest red galaxies have sizes extrapolated far below the luminosities at which the size relation was measured.
+\end{itemize}
+
+\subsection{Demonstration: A Real Galaxy and Its \Sersic{} Fit}
+\label{sec:demo}
+To isolate the effect of structure, we lens one galaxy twice: once as observed, and once as its own best-fitting \Sersic{} profile. The two sources have the same position, size, shape and brightness, so what differs is the structure that the smooth model cannot represent. The lens is a singular isothermal ellipsoid with an Einstein radius of 1.2 arcsec. The galaxy is a bright spiral at $z=0.17$, shrunk by a factor of three to mimic a more distant source. The images contain no added noise. They are made with lenstronomy directly, without SLSIM.
+
+Figure~\ref{fig:lensed} shows the result. The spiral arms appear in the arcs as clumps and streaks that are absent from the smooth version. The scatter of the difference image is 0.30 of the scatter of the real image before lensing and 0.28 after. Part of the central difference is not structure: the fit is corrected for telescope blurring and the image is not.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\textwidth]{sersic_vs_real.png}
+\caption{One galaxy (68335) before lensing (top) and after (bottom). Left: the real image as source. Middle: its \Sersic{} fit as source. Right: the difference.}
+\label{fig:lensed}
+\end{figure}
+
+\section{Discussion}
+\subsection{What the Results Show}
+Three results stand on measurements made here. The galaxies that make good lensed sources are a biased sample, and one-dimensional weights remove most but not all of that bias. Real galaxies can replace simulated ones over about five magnitudes in luminosity, and not at the faint end. Finally, a real spiral galaxy adds structure to a lensed arc that its smooth fit lacks.
+
+\subsection{What They Do Not Show}
+No subhalos were simulated and no inference was run. The results therefore do not say whether source structure hides subhalos, imitates them, or biases the subhalo mass function. They also do not show that weighted sources improve inference. The lensed comparison uses one galaxy and one lens and is an illustration, not a measurement of a typical effect.
+
+Real images also bring problems that smooth profiles do not have. They contain noise and telescope blurring, which are lensed together with the galaxy. They are nearby galaxies used in place of distant ones. And there are only 2,140 of them.
+
+\subsection{Testing the Effect on Inference}
+\label{sec:test}
+The question can be answered with three matched sets of simulated lenses that share the same lenses, subhalos and noise and differ only in their sources: \Sersic{} fits, real galaxies, and real galaxies sampled with the weights. The same network would be trained on each set and tested on all three, with sources from the validation galaxies, which it has not seen. The bias and scatter of the recovered subhalo parameter, over several random seeds, would measure the effect directly. A result consistent with zero would also be useful.
+
+\section{Conclusions and Future Work}
+\subsection{Conclusions}
+\begin{itemize}
+\item We built a catalog of 55,360 COSMOS galaxies with images, redshifts and measured morphology, and selected 2,238 of them as sources for lensing simulations.
+\item The selection favors concentrated galaxies with low asymmetry. Weights bring each parameter close to the parent population, except where the selection leaves no galaxies.
+\item At fixed luminosity, more distant galaxies are less concentrated and more asymmetric. Whether this is evolution or an effect of noise, resolution and rest-frame wavelength is not established. The apparent trend in elongation is a selection effect.
+\item Compared in the same rest-frame band, 62.7\% to 63.9\% of simulated SkyPy galaxies have a real counterpart, and more than 90\% within the luminosity range of the training sample.
+\item Real sources visibly add structure to lensed arcs.
+\end{itemize}
+Whether that structure changes the detection of subhalos, or biases the subhalo mass function, was not measured. It is a reasonable hypothesis, and the data prepared here make it possible to test.
+
+\subsection{Future Work}
+\begin{itemize}
+\item \textbf{The inference test} of section~\ref{sec:test}, starting with about 1,000 lenses per set to check the pipeline.
+\item \textbf{Real galaxies at new redshifts.} Moving a galaxy to another redshift must preserve its total flux and physical size, which should be verified before large simulations.
+\item \textbf{Noise and blurring in the source images}, which may need to be removed before lensing.
+\item \textbf{Joint weights} for the correlated parameters, in place of one weight per parameter.
+\item \textbf{More galaxies.} Other surveys could supply faint and high-redshift sources that this selection lacks. Generative models trained on real images could add variety, if shown to reproduce the measured distributions.
+\item \textbf{Quantitative measures of arc structure}, applied to many lenses, to replace visual comparison.
+\end{itemize}
+
+\appendix
+\section{Code and Data}
+The code, tests and notebooks are at
+\begin{center}\small\url{https://github.com/rahulmkarthik/GravLensMorphologyAnalysis}\end{center}
+The package \texttt{gravlens\_analysis} contains the pipeline, in this order:
+\begin{itemize}
+\item \texttt{catalog.py}: match images to morphology; sizes and absolute magnitudes.
+\item \texttt{selection.py}, \texttt{weighting.py}, \texttt{training\_set.py}: selection cuts, weights and training files.
+\item \texttt{morphology.py}: independent measurement of Gini, $M_{20}$, concentration and asymmetry from the images. For 400 training galaxies, rank correlations with the Cassata et al. values are 0.58, 0.95, 0.94 and 0.80. Concentration here is a flux ratio, not the definition of section~\ref{sec:morphology}.
+\item \texttt{cosmos2020.py}, \texttt{kcorrection.py}: photometry and rest-frame magnitudes.
+\item \texttt{skypy\_catalog.py}, \texttt{matching.py}, \texttt{psf.py}: simulated galaxies, matching, and the effect of telescope blurring.
+\end{itemize}
+Six numbered notebooks produce the results. \texttt{scripts/make\_thesis\_figures.py} collects the figures of this document. The data are not stored in the repository; \texttt{docs/data.md} says where to obtain them.
+
+\section{Changes from the Submitted Version}
+\label{app:changes}
+The thesis was submitted in May 2025. This version corrects the errors found when the analysis was rebuilt in December 2026. The document \texttt{corrections.pdf} lists them by section and figure of the submitted version.
+
+\textbf{Conclusions.} Statements that source morphology was shown to affect subhalo detection or the subhalo mass function are withdrawn. No such measurement was made.
+
+\textbf{Matching.} The submitted matching used the wrong distance for absolute magnitudes, compared different rest-frame bands, and scaled each catalog by its own range, which paired galaxies of very different size and brightness. Section~\ref{sec:matching} replaces it. The images of simulated lenses made from those pairs are withdrawn and replaced by section~\ref{sec:demo}.
+
+\textbf{SLSIM changes.} The modified SLSIM classes described in the submitted version were not carried over.
+
+\textbf{Weights and training files.} The asymmetry weights ignored 41\% of the training galaxies, and the files paired images with the wrong labels.
+
+\textbf{Example galaxies.} In the submitted figures 3 to 7, 15 of the 20 galaxies are labeled with the measurements of a different source, and several of the ``extreme'' examples are failed measurements. Figures~\ref{fig:samples} and \ref{fig:archetypes} replace them.
+
+\textbf{Redshift trends.} The trends in Gini, concentration, $M_{20}$ and asymmetry hold at fixed luminosity, but the submitted text took them as evidence of evolution, which they are not on their own. The claimed rise in elongated galaxies is not supported.
+
+\textbf{Data description.} The selection cuts were described incorrectly. The redshifts in the training files came from the GalSim sample, not from COSMOS2020 as stated.
+
+\textbf{References.} One citation pointed to the wrong paper, one reference could not be identified and was removed, and six had wrong details. Three that support no statement in this version are no longer cited.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\acknowledgments
+I would first and foremost like to express my deepest gratitude to my advisor, Professor Simon Birrer, for his extraordinary guidance, mentorship, and patience throughout this project. His encouragement, technical insight, and calm presence were instrumental during every phase---especially through the many scope changes, delays, and iterations. I could not have asked for a more generous or supportive mentor.
+
+I am profoundly thankful to my parents, whose unwavering love and belief in me have carried me through every challenge. Their support---both emotional and practical---has been the foundation of everything I've achieved.
+
+Finally, to my friends, on campus and beyond: thank you for standing by me. Your presence, humor, and understanding meant the world during some of the most difficult moments of the past year. I owe you more than I can say.
+
+\end{document}
