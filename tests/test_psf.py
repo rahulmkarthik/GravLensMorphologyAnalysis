@@ -13,6 +13,42 @@ def test_half_light_radius_of_rendered_profiles():
     assert np.isnan(P.half_light_radius(np.zeros((5, 5))))
 
 
+@pytest.mark.parametrize("n", [1.0, 4.0, 6.0])
+@pytest.mark.parametrize("center", [(100.0, 100.0), (100.3, 99.8)])
+def test_rendered_profile_matches_the_analytic_light_growth(n, center):
+    """Light inside a square stamp aperture against scipy's integral of the exact profile (q = 1)."""
+    from scipy.integrate import quad
+    from scipy.special import gammainc, gammaincinv
+
+    r_half, image = 15.0, P.sersic_image((201, 201), 15.0, n, center=center)
+    b = gammaincinv(2 * n, 0.5)
+
+    def in_square(x0, x1, y0, y1):
+        """Fraction of the total light in a box around the origin: growth curve integrated over angle."""
+        def edge(t):
+            cos, sin = np.cos(t), np.sin(t)
+            rx = (x1 if cos > 0 else x0) / cos if abs(cos) > 1e-12 else np.inf
+            ry = (y1 if sin > 0 else y0) / sin if abs(sin) > 1e-12 else np.inf
+            return gammainc(2 * n, b * (min(rx, ry) / r_half) ** (1 / n)) / (2 * np.pi)
+        corners = sorted(np.arctan2(y, x) for x in (x0, x1) for y in (y0, y1))
+        return quad(edge, -np.pi, np.pi, points=corners, limit=400)[0]
+
+    cx, cy = center
+    stamp = in_square(-0.5 - cx, 200.5 - cx, -0.5 - cy, 200.5 - cy)
+    for k in (0, 1, 3, 10):  # the central pixel, 3x3, 7x7 and 21x21 boxes
+        want = in_square(99.5 - k - cx, 100.5 + k - cx, 99.5 - k - cy, 100.5 + k - cy) / stamp
+        got = image[100 - k:101 + k, 100 - k:101 + k].sum()
+        assert got == pytest.approx(want, rel=2e-3)
+
+
+def test_blur_factor_of_cuspy_galaxies_is_modest():
+    """n = 6 galaxies of 15 pixels once came out blurred by 2.6-5 times: the centre was sampled at r = 0."""
+    gaussian_psf = P.sersic_image((41, 41), 2.5, 0.5)
+    image = P.sersic_image((181, 181), 15.0, 6.0, q=0.76)
+    assert 10 < P.half_light_radius(image) < 15  # below 15 only because the stamp cuts the wings
+    assert 1.0 < P.blur_factor(15.0, 6.0, 0.76, 0.3, gaussian_psf) < 1.2
+
+
 def test_quadrature_is_exact_for_gaussians():
     """A Sérsic n = 0.5 profile is a Gaussian, and Gaussian half-light radii add in quadrature."""
     galaxy, gaussian_psf = P.sersic_image((161, 161), 8.0, 0.5), P.sersic_image((41, 41), 3.0, 0.5)

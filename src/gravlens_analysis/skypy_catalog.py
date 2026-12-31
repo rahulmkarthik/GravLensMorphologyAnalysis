@@ -103,7 +103,7 @@ def simulate_galaxies(sky_area, z_max=5.0, cosmology=Planck13, seed=0, config=No
     import os
     import tempfile
 
-    if not (0 < z_max and np.isclose(round(z_max, 2), z_max)):
+    if not (0 < z_max < np.inf and np.isclose(round(z_max, 2), z_max, rtol=0, atol=1e-9)):
         raise ValueError("z_max must be positive and a multiple of 0.01 (slsim's redshift step)")
 
     from astropy.table import vstack

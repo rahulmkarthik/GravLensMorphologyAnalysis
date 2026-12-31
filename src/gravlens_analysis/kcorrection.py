@@ -120,7 +120,9 @@ class RestFrameFitter:
         flux, error, z = np.atleast_2d(as_float(flux)), np.atleast_2d(as_float(error)), as_float(z)
         maggies = flux * 1e-6 / 3631.0
         sigma = np.hypot(error, error_floor * np.abs(flux)) * 1e-6 / 3631.0
-        good = np.isfinite(maggies) & np.isfinite(sigma) & (sigma > 0)
+        with np.errstate(divide="ignore", over="ignore", invalid="ignore"):
+            weight_ok = np.isfinite((1.0 / sigma**2).astype(np.float32))  # kcorrect works in float32
+        good = np.isfinite(maggies) & (error > 0) & np.isfinite(sigma) & weight_ok
         ivar = np.where(good, 1.0 / np.where(good, sigma, 1.0) ** 2, 0.0)
         maggies = np.where(good, maggies, 0.0)
         ok = (z > 0) & (z <= self.z_max) & (good.sum(axis=1) >= 3)
@@ -178,6 +180,7 @@ OFFSET_Z_EDGES_COARSE = np.arange(0.0, 3.01, 0.5)
 
 def _cells(z, mag, z_edges, mag_edges):
     iz = np.digitize(z, z_edges) - 1
+    iz = np.where(z == z_edges[-1], len(z_edges) - 2, iz)  # the last bin includes its upper edge
     im = np.digitize(mag, mag_edges) - 1
     inside = (iz >= 0) & (iz < len(z_edges) - 1) & (im >= 0) & (im < len(mag_edges) - 1)
     return iz, im, inside & np.isfinite(z) & np.isfinite(mag)

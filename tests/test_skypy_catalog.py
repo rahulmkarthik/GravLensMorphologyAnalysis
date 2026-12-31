@@ -83,7 +83,7 @@ def test_matching_columns_reject_masked_and_zero_redshift():
         add_matching_columns(plain)
 
 
-@pytest.mark.parametrize("z_max", [1.234, 0.0, -1.0])
+@pytest.mark.parametrize("z_max", [1.234, 0.0, -1.0, np.inf, np.nan, 5.00004])
 def test_simulate_galaxies_rejects_z_max_off_grid(z_max):
     from gravlens_analysis.skypy_catalog import simulate_galaxies
 

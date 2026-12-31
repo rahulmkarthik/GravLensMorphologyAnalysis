@@ -9,7 +9,8 @@
 - Tests 78 pass, 0 skip; ruff clean; data/ checksums unchanged; thesis.pdf/slides/notes unchanged.
 - Reviews: Neon r1, r2 0 HIGH; r3 quota-failed. Interim Opus r3b 0 HIGH; Opus r4 (second pass) 0 HIGH,
   1 MEDIUM (asymmetry bin width) -> wording fixed, sensitivity shown, default kept.
-- Open: Neon review (orchestrator runs it after 5:38 PM ET; do not run here); push after; owner decisions.
+- Neon r4 at 7eb8b15: 1 HIGH (Sersic centre sampled at r = 0 in psf.py), fixed; matching numbers unchanged.
+- Open: Neon re-review; push after the owner has read corrections.pdf; owner decisions.
 - Next step: wait for Neon; fix findings; push branch; update PR #2 body.
 - Gotchas:
   - Use .venv/bin/python; never `uv run` (rewrites the env).

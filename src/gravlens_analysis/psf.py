@@ -69,23 +69,45 @@ def psf_half_light_radii(catalog, folder=None):
     return radii
 
 
-def sersic_image(shape, r_half, n, q=1.0, angle=0.0, center=None, oversample=5):
+_GRADED = np.concatenate([[0.0], np.geomspace(1e-6, 3.0, 14)])  # distances from the centre, pixels
+_GAUSS_X, _GAUSS_W = np.polynomial.legendre.leggauss(4)
+
+
+def _graded_nodes(low, high, center):
+    """Gauss-Legendre nodes and weights (summing to 1) on ``[low, high]``, with panels that shrink towards
+    ``center`` so that a cusp there is resolved."""
+    cuts = np.concatenate([[low, high], center - _GRADED, center + _GRADED])
+    edges = np.unique(cuts[(cuts >= low) & (cuts <= high)])
+    half, middle = np.diff(edges) / 2, (edges[1:] + edges[:-1]) / 2
+    nodes = middle[:, None] + half[:, None] * _GAUSS_X
+    weights = half[:, None] * _GAUSS_W
+    return nodes.ravel(), weights.ravel() / (high - low)
+
+
+def sersic_image(shape, r_half, n, q=1.0, angle=0.0, center=None, oversample=5, core=3.0):
     """Unit-flux elliptical Sérsic image; ``r_half`` is the circularized half-light radius sqrt(a b) in pixels.
 
-    Each pixel is the mean of ``oversample``**2 sub-pixel samples (more near a steep centre would be better,
-    but 5 suffices for ``r_half`` of a few pixels, as the tests check against the analytic profile).
+    Each pixel is the mean of ``oversample``**2 sub-pixel samples, except within ``core`` pixels of the centre.
+    There a high-n profile is a cusp: a regular grid either hits ``r = 0``, giving one sample the peak value for
+    its whole cell, or misses the peak. Those pixels are integrated on panels graded towards the centre.
     """
     ny, nx = shape
     cx, cy = ((nx - 1) / 2, (ny - 1) / 2) if center is None else center
+    c, si = np.cos(angle), np.sin(angle)
+    b = gammaincinv(2 * n, 0.5)
+
+    def profile(dx, dy):
+        u, v = c * dx + si * dy, -si * dx + c * dy
+        return np.exp(-b * (np.sqrt(q * u**2 + v**2 / q) / r_half) ** (1 / n))
+
     s = (np.arange(oversample) + 0.5) / oversample - 0.5
     y, x = np.indices(shape, dtype=float)
-    x = (x[..., None, None] + s[None, None, None, :]) - cx
-    y = (y[..., None, None] + s[None, None, :, None]) - cy
-    c, si = np.cos(angle), np.sin(angle)
-    u, v = c * x + si * y, -si * x + c * y
-    radius = np.sqrt(q * u**2 + v**2 / q)
-    b = gammaincinv(2 * n, 0.5)
-    image = np.exp(-b * (radius / r_half) ** (1 / n)).mean(axis=(-1, -2))
+    image = profile(x[..., None, None] + s[None, None, None, :] - cx,
+                    y[..., None, None] + s[None, None, :, None] - cy).mean(axis=(-1, -2))
+    for iy, ix in np.argwhere(np.hypot(x - cx, y - cy) <= core):
+        xs, wx = _graded_nodes(ix - 0.5, ix + 0.5, cx)
+        ys, wy = _graded_nodes(iy - 0.5, iy + 0.5, cy)
+        image[iy, ix] = wy @ profile(xs[None, :] - cx, ys[:, None] - cy) @ wx
     return image / image.sum()
 
 

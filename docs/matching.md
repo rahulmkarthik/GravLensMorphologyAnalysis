@@ -92,15 +92,16 @@ corrected**, because the simple correction does not hold, and the effect is smal
 
 - **Quadrature does not work here.** Subtracting the PSF's half-light radius (2.53 pixels, 0.076 arcsec;
   2.45-2.71 across 300 stamp PSFs) in quadrature is exact for Gaussians (tested), but on Sérsic galaxies
-  convolved with the real ACS PSFs it removes only a third to a half of the inflation. The PSF's wings matter.
-  Mock grid (`psf.py`; n = 0.5-4, q = 0.3-1): at an intrinsic radius of 8 pixels the measured radius is 9-25%
-  too large and still 5-20% after correction; at 20 pixels, 3-6% and 2-5%.
+  convolved with the real ACS PSFs it removes only 13-51% of the inflation. The PSF's wings matter.
+  Mock grid (`psf.py`; n = 0.5-4, q = 0.3-1): at an intrinsic radius of 8 pixels the measured radius is 9-21%
+  too large and still 4-17% after correction; at 20 pixels, 3-7% and 2-6%.
 - **Measured effect** (`psf.blur_factors`, notebook 06): each galaxy's GalSim Sérsic fit, which was fitted with
   the PSF, is rendered with and without its own PSF image and measured the same way. Training galaxies: median
-  inflation 2.7%, 84th percentile 8.7%, 13% above 10%. Parent catalog (random 2,000): median 8.2%, 41% above 10%.
-  A few factors of 2-5 come from fits with a tiny high-n core, where the factor describes the fit, not the galaxy.
+  inflation 2.6%, 84th percentile 7.3%, 8% above 10%. Parent catalog (random 2,000): median 8.4%, 42% above 10%.
+  The centre of each profile is integrated, not sampled: an earlier version sampled exactly at `r = 0`, which
+  gave a few high-n galaxies false factors of 2-5.
 - **Effect on the matching:** dividing the training sizes by these factors changes the seed-0 match from 62.7% to
-  63.0% and the share of training galaxies used from 77.8% to 77.1%.
+  62.9% and the share of training galaxies used from 77.8% to 76.6%.
 
 ## Things to know
 
