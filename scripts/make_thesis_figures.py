@@ -1,6 +1,7 @@
 """Figures of the corrected thesis (docs/thesis/v2) that no notebook writes.
 
-Run from anywhere: ``python scripts/make_thesis_figures.py``. Needs ``data/interim`` and the original stamps.
+Run from anywhere: ``python scripts/make_thesis_figures.py``. Needs ``data/interim``, the original
+stamps, the notebook figures in ``figures/`` and the sky map in ``docs/thesis/v1/figures``.
 """
 
 import shutil
@@ -36,7 +37,7 @@ def sample_galaxies(catalog):
 
 def redshift_evolution(catalog):
     size = np.asarray(catalog["RHALF"]) * np.asarray(catalog["PIXEL_SCALE"])
-    panels = {**{n: (np.asarray(catalog[n], float), plotting.LABELS[n]) for n in PHYSICAL},
+    panels = {**{n: (np.ma.filled(np.ma.asarray(catalog[n], float), np.nan), plotting.LABELS[n]) for n in PHYSICAL},
               "size": (size, "Half-light radius [arcsec]")}
     limits = {"GINI": (0.2, 0.7), "M20": (-3, -0.5), "CONCPETRO": (2, 5.5), "Axial_Ratio": (0, 1),
               "ASYMMETRY": (0, 0.8), "size": (0, 1)}
@@ -59,12 +60,13 @@ def corner(parent, training):
     limits = {"GINI": (0.2, 0.7), "M20": (-3, 0), "CONCPETRO": (2, 6), "Axial_Ratio": (0.1, 1),
               "photoz": (0, 2), "MAG": (16, 23.5)}
     samples = []
-    for table, label in ((parent, "All matched galaxies"), (training, "Selected for training")):
+    for table, label, faintest in ((parent, "All matched galaxies", 23.5), (training, "Selected for training", 20)):
         x = np.column_stack([np.ma.filled(np.ma.asarray(table[n], float), np.nan) for n in names])
-        inside = np.all([(x[:, i] > limits[n][0]) & (x[:, i] < limits[n][1]) for i, n in enumerate(names)], axis=0)
+        inside = np.all([(x[:, i] > limits[n][0]) & (x[:, i] <= limits[n][1]) for i, n in enumerate(names)], axis=0)
         print(f"corner, {label}: {inside.sum():,} of {len(table):,} galaxies shown")
         samples.append(MCSamples(samples=x[inside], names=names, label=label,
                                  labels=["G", "M_{20}", "C", "b/a", "z", r"\mathrm{F814W}"],
+                                 ranges={"Axial_Ratio": (None, 1), "photoz": (0, None), "MAG": (None, faintest)},
                                  settings={"smooth_scale_2D": 0.4, "smooth_scale_1D": 0.3}))
     grid = plots.get_subplot_plotter(width_inch=7)
     grid.triangle_plot(samples, filled=True, contour_colors=[plotting.GREY, plotting.BLUE])
@@ -83,6 +85,7 @@ def main():
                       ("redshift_evolution", redshift_evolution(catalog[physical])),
                       ("corner", corner(catalog, training))):
         fig.savefig(OUT / f"{name}.png", dpi=170, bbox_inches="tight")
+        plt.close(fig)
     for name in FROM_NOTEBOOKS:
         shutil.copy2(paths.REPO / "figures" / f"{name}.png", OUT)
     shutil.copy2(OUT.parents[1] / "v1" / "figures" / "sky_coverage.png", OUT)

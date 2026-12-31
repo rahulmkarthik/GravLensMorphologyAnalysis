@@ -9,6 +9,7 @@
 <li><b><code>docs/thesis/v2</code></b>: the thesis rewritten with every correction built in, and the list of corrections.</li>
 <li><b><code>docs/thesis/defense</code></b>: slides and notes, moved but not edited.</li>
 <li><b><code>scripts/make_thesis_figures.py</code></b>: makes three new figures and copies the rest from <code>figures/</code>. No code in <code>src/</code> changed.</li>
+<li><b>Notebook 2</b>: the test for redshift trends now compares galaxies of the same rest-frame luminosity.</li>
 </ul>
 <h2>Errors found while rewriting, beyond the earlier corrections</h2>
 <ul>
@@ -18,6 +19,8 @@
 <li>COSMOS did not provide thousands of strong lenses.</li>
 <li>One citation pointed to the wrong paper, one reference could not be identified, and six had wrong details.</li>
 </ul>
+<h2>A correction that was itself wrong</h2>
+<p>The first list of corrections (30 December) called the redshift trends in Gini and concentration “mostly selection”, because they vanish in a narrow range of apparent magnitude. That test is invalid: at fixed apparent magnitude, luminosity rises with redshift almost one to one (rank correlation 0.97). At fixed rest-frame luminosity the trends hold. The cause is still not established. The claimed rise in elongated galaxies remains unsupported: it is flat at fixed luminosity.</p>
 <h2>Verification</h2>
 <table>
 <tr><th>Check</th><th>Result</th></tr>
@@ -30,12 +33,13 @@
 </table>
 <h2>Concept guide</h2>
 <ul>
+<li><b>Selection effect</b>: a trend created by which galaxies are bright enough to be seen, not by how galaxies are.</li>
 <li><b>K-correction</b>: a fixed filter sees a different part of a galaxy's spectrum at each redshift. The K-correction converts to one common band.</li>
 <li><b>Effective sample size</b>: how many equally weighted galaxies would give the same precision as the weighted sample.</li>
 <li><b>Neural posterior estimation</b>: a network trained on simulations to output a probability distribution for the parameters, given an image.</li>
 </ul>
 <h2>Reviews</h2>
-<p>Pass 1: self-check of numbers against the repository. Pass 2 (cross-family): pending.</p>
+<p>Pass 1: self-check of numbers against the repository. Pass 2, Gemini Neon round 1 (3e19350): 3 HIGH, 5 MEDIUM, 4 LOW. The HIGH findings were the redshift test above, a citation used for the wrong effect, and two rounding errors. All 12 are fixed. Round 2: pending.</p>
 <h2>Manual test</h2>
 <pre>cd docs/thesis/v2 && tectonic thesis.tex && open thesis.pdf</pre>
 </body></html>

@@ -43,10 +43,10 @@ Every old weighted catalog had images paired with the wrong labels, so any netwo
 |---|---|
 | Gini, M20 and concentration are strongly correlated | **Holds.** Rank correlations between 0.76 and 0.84 in size |
 | Axial ratio and size are part of the same strong correlation | **Weaker.** Size correlates moderately with Gini (-0.49); axial ratio barely correlates with anything (up to 0.22) |
-| Gini and concentration fall with redshift | **Mostly selection.** Weak overall (-0.16 and -0.07), and gone at fixed apparent magnitude (-0.03 and +0.02) |
-| M20 and asymmetry rise with redshift | **Partly holds.** The trends survive at fixed magnitude (0.10 and 0.26), but image noise and bluer rest-frame light push the same way |
-| Axial ratios spread out with redshift, with more elongated galaxies (Fig. 11) | **Contradicted.** The share below 0.4 falls from 17% at z < 1 to 8% at 1 < z < 2, and also falls at fixed magnitude |
-| Galaxies get smaller with redshift | **Only in angular size, and weakly.** Physical size rises in this sample, because only large, luminous galaxies are bright enough to be seen far away |
+| Gini and concentration fall with redshift | **Holds at fixed luminosity**, where it is stronger (-0.34 to -0.47 and -0.24 to -0.37) than overall (-0.16 and -0.07). Lower resolution, noise and bluer rest-frame light push the same way, so the cause is not established |
+| M20 and asymmetry rise with redshift | **Holds at fixed luminosity** (0.30 to 0.43 and 0.26 to 0.46), with the same caveat about the cause |
+| Axial ratios spread out with redshift, with more elongated galaxies (Fig. 11) | **Not supported.** The share below 0.4 falls from 17% at z < 1 to 8% at 1 < z < 2, but only because distant galaxies in the sample are luminous, and those are rounder. At fixed luminosity it is flat (6.4% and 6.9%; 14.8% and 15.2%) |
+| Galaxies get smaller with redshift | **Weakly, at fixed luminosity** (-0.16 to -0.01; -0.39 for the most luminous). In the whole sample physical size rises (0.39), because only large, luminous galaxies are bright enough to be seen far away |
 | Realistic sources affect subhalo detectability and mass function recovery (Sec. 1.3) | **Not shown.** Chapters 7 and 8 describe the comparison as visual only and leave the measurement to future work |
 | The selected galaxies represent the full range of morphology | **Only after weighting, and not fully.** Almost none have Gini below 0.4 |
 

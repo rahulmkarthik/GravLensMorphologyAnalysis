@@ -31,7 +31,7 @@ stored elsewhere, set `GRAVLENS_DATA` to that folder. Then:
 
 ```bash
 gravlens catalog training    # build the matched catalog and the training files
-gravlens photometry          # optional: corrected COSMOS2020 photometry, used by notebook 1 only
+gravlens photometry          # optional: corrected COSMOS2020 photometry, used by notebooks 1, 2 and 6
 ```
 
 ## Using the training files

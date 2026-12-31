@@ -25,7 +25,7 @@
 \subsection{Motivation}
 Gravitational lensing, predicted by Einstein's theory of General Relativity, is a central tool of observational cosmology. Mass bends the path of light, so lensing measures how mass is distributed whether or not that mass shines. It is used to map large-scale structure, to measure the Hubble constant from time delays, and to study distant galaxies that would be too faint to see without magnification \cite{saha2024,treu2010}.
 
-In strong lensing a single source produces several images. Those images are sensitive to mass on galactic and sub-galactic scales: small dark matter clumps leave distortions in them, and these can be used to test the cold dark matter (CDM) model \cite{dalal2002,vegetti2010}.
+In strong lensing a single source produces several images. Those images are sensitive to mass on galactic and sub-galactic scales: small dark matter clumps change their relative brightness and distort extended arcs, and both effects can be used to test the cold dark matter (CDM) model \cite{dalal2002,vegetti2010}.
 
 Wagner-Carena et al. \cite{wagnercarena2023} showed, on simulated lenses, that a neural network combined with a hierarchical analysis can recover the normalization of the subhalo mass function from many lenses. Their sources are real COSMOS galaxies. They point out that the usable galaxies are nearby and well resolved, and that treating them as typical of the high-redshift population is an assumption. Many other simulations use smooth \Sersic{} profiles as sources, which leave out the structure of real galaxies.
 
@@ -73,7 +73,7 @@ where $\hat{\boldsymbol\alpha}$ is the deflection of the light ray, $\psi$ is th
 \fill (O) circle (2pt); \node[below=14pt] at (O) {observer}; \node[below=14pt] at (L) {lens plane}; \node[below=14pt] at (S) {source plane};
 \draw (3.4,0) arc[start angle=0,end angle=4.9,radius=3.4]; \node at (3.75,0.15) {$\beta$};
 \draw (2.2,0) arc[start angle=0,end angle=14.04,radius=2.2]; \node at (2.02,0.25) {$\theta$};
-\draw (8.1,0.96) to[bend right=12] (8.15,2.04); \node at (8.55,1.55) {$\hat\alpha$};
+\draw (8.1,1.22) to[bend right=12] (8.15,2.04); \node at (8.55,1.55) {$\hat\alpha$};
 \draw[<->] (0,-1.25)--(6,-1.25) node[midway,fill=white]{$D_d$}; \draw[<->] (6,-1.25)--(10.5,-1.25) node[midway,fill=white]{$D_{ds}$};
 \draw[<->] (0,-1.75)--(10.5,-1.75) node[midway,fill=white]{$D_s$};
 \end{tikzpicture}
@@ -84,7 +84,7 @@ where $\hat{\boldsymbol\alpha}$ is the deflection of the light ray, $\psi$ is th
 Lensing responds to all the mass along the line of sight, luminous or dark, and does not depend on how that mass moves or shines. It also conserves surface brightness, so structure in the source is carried into the arcs. That is why the source model matters.
 
 \subsection{Strong Lensing as a Probe of Dark Matter}
-CDM predicts many low-mass subhalos, most of which host no visible galaxy. A subhalo close to a lensed arc shifts and distorts it locally. Individual detections and statistical limits from such distortions are among the direct tests of dark matter on small scales \cite{dalal2002,vegetti2010}.
+CDM predicts many low-mass subhalos, most of which host no visible galaxy. They can be found in two ways. A subhalo changes the brightness ratios of a multiply imaged point source, such as a quasar \cite{dalal2002}, and it distorts a lensed arc locally \cite{vegetti2010}. This thesis concerns the second.
 
 These measurements need high resolution images and accurate models of both the lens mass and the source light. Clumps in the source and clumps in the lens can produce similar features in an arc, and separating them is part of the problem.
 
@@ -134,7 +134,7 @@ A galaxy is useful as a lensed source only if it is bright and well resolved; ot
 \item flux radius larger than 10 pixels.
 \end{itemize}
 
-With the image defects listed by those authors removed, 2,238 galaxies remain: 2,140 for training and the 98 on their validation list. No galaxy is in both sets. The training galaxies have a median redshift of 0.30, so they are much closer than typical lensed sources. Using them assumes that their structure resembles that of more distant galaxies.
+With the image defects listed by those authors removed, 2,238 galaxies remain: 2,140 for training, and 98 of the 99 on their validation list (the other has no morphology match). No galaxy is in both sets. The training galaxies have a median redshift of 0.30, so they are much closer than typical lensed sources. Using them assumes that their structure resembles that of more distant galaxies.
 
 \subsection{Illustrative Examples from the Matched Catalog}
 Figure~\ref{fig:samples} shows four of the brightest galaxies with their measured parameters. Their brightness differs by only 0.3 mag, yet they include a face-on spiral, an edge-on disk with a dust lane, and two smooth spheroids. Two sources of equal brightness can therefore produce very different arcs.
@@ -190,7 +190,7 @@ Figure~\ref{fig:archetypes} shows galaxies near the 5th and 95th percentile of f
 
 \subsection{Parameter Distributions and Correlations}
 \label{sec:correlations}
-Figure~\ref{fig:corner} shows the joint distributions in the parent sample and in the training sample. Gini, $M_{20}$ and concentration are strongly correlated: the rank correlation is $-0.77$ between Gini and $M_{20}$, $0.78$ between Gini and concentration, and $-0.84$ between $M_{20}$ and concentration. They are largely three measures of the same property. The Petrosian and half-light radii are nearly interchangeable (0.98). Larger galaxies tend to have a lower Gini coefficient ($-0.49$), and fainter galaxies tend to lie at higher redshift (0.40). The axial ratio is almost independent of the other shape parameters (0.22 at most).
+Figure~\ref{fig:corner} shows the joint distributions in the parent sample and in the training sample. Gini, $M_{20}$ and concentration are strongly correlated: the rank correlation is $-0.76$ between Gini and $M_{20}$, $0.78$ between Gini and concentration, and $-0.84$ between $M_{20}$ and concentration. They are largely three measures of the same property. The Petrosian and half-light radii are nearly interchangeable (0.97). Larger galaxies tend to have a lower Gini coefficient ($-0.49$), and fainter galaxies tend to lie at higher redshift (0.40). The axial ratio is almost independent of the other shape parameters (0.22 at most).
 
 The figure also shows how unrepresentative the training sample is. It lies at high Gini, low $M_{20}$ and high concentration, and at much lower redshift and brighter magnitude than the parent sample.
 
@@ -202,37 +202,43 @@ The figure also shows how unrepresentative the training sample is. It lies at hi
 \end{figure}
 
 \subsection{Morphology and Redshift}
-Figure~\ref{fig:evolution} splits the parent sample into three redshift bins. Only 37 galaxies lie above $z=3$, too few to show. Two effects unrelated to evolution shape these distributions. First, the survey is limited in brightness, so only luminous galaxies are seen far away. Second, a fixed filter sees bluer rest-frame light at higher redshift, where star-forming regions stand out. Table~\ref{tab:trends} therefore gives each trend twice, for all galaxies and in a narrow range of apparent magnitude. A trend that vanishes in the narrow range is mostly selection.
+Figure~\ref{fig:evolution} splits the parent sample into three redshift bins. Only 37 galaxies lie above $z=3$, too few to show. The survey is limited in brightness, so distant galaxies are seen only if they are luminous, and luminous galaxies have different shapes. A trend with redshift can therefore be a trend with luminosity in disguise. Table~\ref{tab:trends} separates the two by comparing galaxies within one magnitude in rest-frame luminosity (section~\ref{sec:matching} explains how it is computed). A narrow range of \emph{apparent} magnitude would not work, because there luminosity rises with redshift almost one to one (rank correlation 0.97).
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{redshift_evolution.png}
-\caption{Morphology parameters of the parent sample in three redshift bins; the legend gives the number of galaxies. The highest bin is small and noisy.}
+\caption{Morphology parameters of the parent sample in three redshift bins; the legend gives the number of galaxies. The highest bin is small and noisy. The 115 galaxies with physically impossible values are left out.}
 \label{fig:evolution}
 \end{figure}
 
 \begin{table}[tbp]
 \centering
-\begin{tabular}{lrrl}
+\begin{tabular}{lrrrr}
 \toprule
-Parameter & All & $22<\mathrm{F814W}<23$ & Reading \\
+ & & \multicolumn{3}{c}{At fixed luminosity $\MB$} \\
+\cmidrule(l){3-5}
+Parameter & All & $-22$ to $-21$ & $-21$ to $-20$ & $-20$ to $-19$ \\
 \midrule
-Gini & $-0.16$ & $-0.03$ & mostly selection \\
-Concentration & $-0.07$ & $0.02$ & mostly selection \\
-$M_{20}$ & $0.19$ & $0.10$ & survives; cause not established \\
-Asymmetry & $0.31$ & $0.26$ & survives; cause not established \\
-Axial ratio & $0.10$ & $0.15$ & rounder at higher redshift \\
-Half-light radius & $0.39$ & $0.52$ & selection: only luminous ones are seen \\
+Gini & $-0.16$ & $-0.47$ & $-0.39$ & $-0.34$ \\
+Concentration & $-0.07$ & $-0.37$ & $-0.28$ & $-0.24$ \\
+$M_{20}$ & $0.19$ & $0.43$ & $0.35$ & $0.30$ \\
+Asymmetry & $0.31$ & $0.46$ & $0.35$ & $0.26$ \\
+Axial ratio & $0.10$ & $-0.08$ & $-0.04$ & $-0.04$ \\
+Half-light radius & $0.39$ & $-0.16$ & $-0.06$ & $-0.01$ \\
+\midrule
+Galaxies & 55,202 & 10,969 & 15,559 & 12,222 \\
 \bottomrule
 \end{tabular}
-\caption{Rank correlation of each parameter with photometric redshift. The half-light radius is in physical units.}
+\caption{Rank correlation of each parameter with photometric redshift, for all galaxies and at fixed rest-frame $B$ luminosity. The half-light radius is in physical units.}
 \label{tab:trends}
 \end{table}
 
-Asymmetry and $M_{20}$ rise with redshift even at fixed apparent magnitude. More mergers and star formation at early times would do this, but so would image noise and the shift to bluer rest-frame light, and this test cannot separate them. Elongated galaxies become rarer, not more common: the share with $q<0.4$ falls from 17\% at $z<1$ to 8\% at $1<z<2$. Angular sizes decrease only weakly with redshift, while physical sizes increase. That increase reflects which galaxies are bright enough to be seen and says nothing direct about how galaxies grow.
+At fixed luminosity, more distant galaxies are less concentrated, have a lower Gini coefficient, and have a higher $M_{20}$ and asymmetry. Except for asymmetry, these trends are clearly stronger than in the whole sample, where the growing share of luminous, concentrated galaxies partly hides them. They are what more irregular, star-forming galaxies at early times would produce. They are also what the observations would produce by themselves: at a given luminosity a distant galaxy is fainter, noisier, less well resolved, and seen in bluer rest-frame light, where star-forming regions stand out. This test cannot separate the two, so the cause is not established.
+
+The other two parameters behave differently. The share of elongated galaxies ($q<0.4$) falls from 17\% at $z<1$ to 8\% at $1<z<2$, but at fixed luminosity it hardly changes: 6.4\% and 6.9\% for $-22<\MB<-21$, and 14.8\% and 15.2\% for $-21<\MB<-20$. The apparent trend comes from luminous galaxies being rounder. Physical size rises with redshift in the whole sample for the same kind of reason. At fixed luminosity it falls slightly, and clearly only for the most luminous galaxies ($-0.39$ for $-23<\MB<-22$).
 
 \subsection{Summary}
-The parameters describe real, visible differences between galaxies, but Gini, $M_{20}$ and concentration carry much the same information. Trends with redshift are weak or confounded with selection, apart from those in asymmetry and $M_{20}$, whose cause is not established.
+The parameters describe real, visible differences between galaxies, but Gini, $M_{20}$ and concentration carry much the same information. At fixed luminosity, galaxies at higher redshift are less concentrated and more asymmetric, though the observations alone could cause this. Trends in elongation, and most of the trend in size, come from selection.
 
 \section{Morphology-Weighted Training Data}
 \subsection{Overview and Context}
@@ -297,7 +303,7 @@ In the pipeline of Wagner-Carena et al. \cite{wagnercarena2023}, real galaxy ima
 \subsection{SLSIM and Its Sources}
 SLSIM \cite{slsim} describes each lens system by a source, a deflector and optional line-of-sight effects, and renders images with lenstronomy \cite{lenstronomy,lenstronomy2}. By default its extended sources are drawn from a SkyPy galaxy population \cite{skypy} and rendered as smooth \Sersic{} profiles. These are fast and flexible but contain no clumps, spiral arms or asymmetry.
 
-For the submitted thesis I modified a copy of SLSIM to accept real galaxy images as sources and to pair them with simulated galaxies. The pairing step was wrong (appendix~\ref{app:changes}), and the images made with it are withdrawn. The current public version of SLSIM accepts interpolated images as sources itself, so the modified copy is no longer needed.
+For the submitted thesis I modified a copy of SLSIM to accept real galaxy images as sources and to pair them with simulated galaxies. The pairing step was wrong (appendix~\ref{app:changes}), and the images made with it are withdrawn. The current public version of SLSIM accepts interpolated images as sources itself, so the modified copy was not carried over.
 
 \subsection{Matching Real and Simulated Galaxies}
 \label{sec:matching}
@@ -366,7 +372,7 @@ Reuse is uneven. The most-used 1\% of training galaxies supply about 15\% of all
 
 \subsection{Demonstration: A Real Galaxy and Its \Sersic{} Fit}
 \label{sec:demo}
-To isolate the effect of structure, we lens one galaxy twice: once as observed, and once as its own best-fitting \Sersic{} profile. The two sources have the same position, size, shape and brightness, so what differs is the structure that the smooth model cannot represent. The lens is a singular isothermal ellipsoid with an Einstein radius of 1.2 arcsec. The galaxy is a bright spiral at $z=0.17$, shrunk by a factor of three to mimic a more distant source. The images contain no added noise.
+To isolate the effect of structure, we lens one galaxy twice: once as observed, and once as its own best-fitting \Sersic{} profile. The two sources have the same position, size, shape and brightness, so what differs is the structure that the smooth model cannot represent. The lens is a singular isothermal ellipsoid with an Einstein radius of 1.2 arcsec. The galaxy is a bright spiral at $z=0.17$, shrunk by a factor of three to mimic a more distant source. The images contain no added noise. They are made with lenstronomy directly, without SLSIM.
 
 Figure~\ref{fig:lensed} shows the result. The spiral arms appear in the arcs as clumps and streaks that are absent from the smooth version. The scatter of the difference image is 0.30 of the scatter of the real image before lensing and 0.28 after. Part of the central difference is not structure: the fit is corrected for telescope blurring and the image is not.
 
@@ -395,7 +401,7 @@ The question can be answered with three matched sets of simulated lenses that sh
 \begin{itemize}
 \item We built a catalog of 55,360 COSMOS galaxies with images, redshifts and measured morphology, and selected 2,238 of them as sources for lensing simulations.
 \item The selection favors concentrated galaxies with low asymmetry. Weights bring each parameter close to the parent population, except where the selection leaves no galaxies.
-\item Most apparent trends of morphology with redshift are weak or come from selection. The rise in asymmetry and $M_{20}$ survives a check at fixed apparent magnitude, but its cause is not established.
+\item At fixed luminosity, more distant galaxies are less concentrated and more asymmetric. Whether this is evolution or an effect of noise, resolution and rest-frame wavelength is not established. The apparent trend in elongation is a selection effect.
 \item Compared in the same rest-frame band, 62.7\% to 63.9\% of simulated SkyPy galaxies have a real counterpart, and more than 90\% within the luminosity range of the training sample.
 \item Real sources visibly add structure to lensed arcs.
 \end{itemize}
@@ -419,7 +425,7 @@ The package \texttt{gravlens\_analysis} contains the pipeline, in this order:
 \begin{itemize}
 \item \texttt{catalog.py}: match images to morphology; sizes and absolute magnitudes.
 \item \texttt{selection.py}, \texttt{weighting.py}, \texttt{training\_set.py}: selection cuts, weights and training files.
-\item \texttt{morphology.py}: independent measurement of Gini, $M_{20}$, concentration and asymmetry from the images. Rank correlations with the Cassata et al. values are 0.58, 0.95, 0.94 and 0.80.
+\item \texttt{morphology.py}: independent measurement of Gini, $M_{20}$, concentration and asymmetry from the images. For 400 training galaxies, rank correlations with the Cassata et al. values are 0.58, 0.95, 0.94 and 0.80. Concentration here is a flux ratio, not the definition of section~\ref{sec:morphology}.
 \item \texttt{cosmos2020.py}, \texttt{kcorrection.py}: photometry and rest-frame magnitudes.
 \item \texttt{skypy\_catalog.py}, \texttt{matching.py}, \texttt{psf.py}: simulated galaxies, matching, and the effect of telescope blurring.
 \end{itemize}
@@ -433,15 +439,17 @@ The thesis was submitted in May 2025. This version corrects the errors found whe
 
 \textbf{Matching.} The submitted matching used the wrong distance for absolute magnitudes, compared different rest-frame bands, and scaled each catalog by its own range, which paired galaxies of very different size and brightness. Section~\ref{sec:matching} replaces it. The images of simulated lenses made from those pairs are withdrawn and replaced by section~\ref{sec:demo}.
 
+\textbf{SLSIM changes.} The modified SLSIM classes described in the submitted version were not carried over.
+
 \textbf{Weights and training files.} The asymmetry weights ignored 41\% of the training galaxies, and the files paired images with the wrong labels.
 
 \textbf{Example galaxies.} In the submitted figures 3 to 7, 15 of the 20 galaxies are labeled with the measurements of a different source, and several of the ``extreme'' examples are failed measurements. Figures~\ref{fig:samples} and \ref{fig:archetypes} replace them.
 
-\textbf{Redshift trends.} Several were selection effects, and the trend in axial ratio was stated the wrong way round.
+\textbf{Redshift trends.} The trends in Gini, concentration, $M_{20}$ and asymmetry hold at fixed luminosity, but the submitted text took them as evidence of evolution, which they are not on their own. The claimed rise in elongated galaxies is not supported.
 
 \textbf{Data description.} The selection cuts were described incorrectly. The redshifts in the training files came from the GalSim sample, not from COSMOS2020 as stated.
 
-\textbf{References.} One citation pointed to the wrong paper, one reference could not be identified and was removed, and the details of six others were wrong.
+\textbf{References.} One citation pointed to the wrong paper, one reference could not be identified and was removed, and six had wrong details. Three that support no statement in this version are no longer cited.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
